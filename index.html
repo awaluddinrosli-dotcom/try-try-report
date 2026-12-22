@@ -83,6 +83,7 @@ textarea{min-height:64px;resize:vertical}
 .cell[data-i="0"]{background:light-dark(#e3f3e8,#12301d);color:var(--ok);border-color:transparent}
 .cell[data-i="1"]{background:light-dark(#fde5e5,#3a1414);color:var(--bad);border-color:transparent}
 .cell[data-i="2"],.cell[data-i="3"],.cell[data-i="4"]{background:light-dark(#fff4d6,#3a2f10);color:light-dark(#7a5600,#ffd36b);border-color:transparent}
+.cell[data-i="d"]{background:var(--card);color:var(--ink);border-color:var(--mut)}
 .pv{display:grid;gap:12px;margin-top:8px}
 .pv canvas{width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .dlg{position:fixed;inset:0;z-index:20;background:rgba(8,9,20,.6);display:grid;place-items:center;padding:12px}
@@ -149,7 +150,16 @@ const EN={"Isi Report":"Fill Report","Kembali":"Back","Template":"Templates","Tu
 "pilihan dicipta":"choices created","medan disalin":"fields copied","Tiada medan di lajur 1 muka ini.":"No column 1 fields on this page.","Medan baru":"New field",
 "Tekan ⋯ untuk pratetap lajur":"Tap ⋯ for column presets","Unit ":"Unit ","Padam unit":"Delete unit","Semua pilihan pertama":"All first option","Ikut lalai":"Use defaults",
 "Template contoh":"Sample template","Ya":"Yes","Tidak":"No","Gambar ini terlalu kecil":"This image is too small","Seret sudut kanan bawah untuk ubah saiz.":"Drag the bottom-right corner to resize.",
-"Muka surat dalam template":"Pages in template"};
+"Muka surat dalam template":"Pages in template",
+"Bulatan":"Circle","Set pilihan, dipisah dengan /":"Option set, separated by /","Cara tanda":"How to mark","Sekali seret":"One drag","Satu-satu":"One by one",
+"Seret atas seluruh kumpulan pilihan yang bercetak (cth. dari - sampai No). App bahagikan jadi satu bulatan setiap pilihan.":"Drag over the whole printed group of options (e.g. from - to No). The app splits it into one circle per option.",
+"Seret satu bulatan untuk setiap pilihan, ikut giliran.":"Drag one circle for each option, in turn.",
+"Baris seterusnya: tekan sekali di tengah pilihan pertama dan set yang sama diletak di situ.":"Next rows: tap once on the centre of the first option and the same set is placed there.",
+"Sekarang tanda:":"Now mark:","Batal set ini":"Cancel this set","Seret dahulu untuk set pertama.":"Drag the first set first.","Taip sekurang-kurangnya satu pilihan.":"Type at least one option.",
+"Kosong":"Blank","Pilihan ini":"This option","Semua pilihan":"All options","Tambah pilihan":"Add option","Pilihan baru":"New option",
+"Tekan ◎ untuk pilih bulatan, kemudian seret, ubah saiz di sudut kanan bawah, atau guna butang di bawah.":"Tap ◎ to pick a circle, then drag it, resize it from the bottom-right corner, or use the buttons below.",
+"Muka ini tiada teks (scan atau gambar), jadi auto tak boleh cari. Tanda sendiri dengan alat Bulatan.":"This page has no text (scan or photo), so auto cannot search it. Mark it yourself with the Circle tool.",
+"Tiada padanan. Tanda sendiri dengan alat Bulatan.":"No match. Mark it yourself with the Circle tool."};
 let LANG="ms";const t=s=>LANG==="en"&&EN[s]||s;
 
 /* ---------- storage: IndexedDB key/value ---------- */
@@ -358,8 +368,8 @@ async function importTemplate(d,note,keepId){if(!d||!d.tpl)throw new Error("form
 async function exportTemplate(T,withData){const d={app:"isi-report",v:1,tpl:clone(T)};if(T.src==="pdf")d.src=b64(await db.get("src:"+T.id));d.bgs=[];for(let i=0;i<T.pages.length;i++)d.bgs.push(await db.get(`bg:${T.id}:${i}`));return d}
 
 /* ---------- template: report list ---------- */
-function repChip(T,R){const nA=hasUnits(T)?names(T,true).filter(f=>f.type==="choice"&&f.opts.length>1).reduce((a,f)=>a+R.units.filter(u=>u[f.name]===f.opts[1].v).length,0):0;
-  return`${nA?`<span class="chip bad">${nA} ${esc((names(T,true).find(f=>f.type==="choice"&&f.opts.length>1)||{opts:[{},{v:""}]}).opts[1].v)}</span>`:""}<span class="chip ${R.done?"ok":""}">${R.done?t("Siap"):t("Draf")}</span>`}
+function repChip(T,R){const bad=f=>(f.opts.filter(o=>!isDash(o.v))[1]||{}).v,fs=hasUnits(T)?names(T,true).filter(f=>f.type==="choice"&&bad(f)):[],nA=fs.reduce((a,f)=>a+R.units.filter(u=>u[f.name]===bad(f)).length,0);
+  return`${nA?`<span class="chip bad">${nA} ${esc(bad(fs[0]))}</span>`:""}<span class="chip ${R.done?"ok":""}">${R.done?t("Siap"):t("Draf")}</span>`}
 function renderTpl(m){const T=tplById(VIEW.tid);if(!T)return go({v:"home"},false);setHead(T.name,true,`<button data-design="${T.id}">${t("Reka")}</button>`);
   const q=(VIEW.q||"").toLowerCase(),list=REP.filter(r=>r.tid===T.id&&(!q||(r.title||"").toLowerCase().includes(q))).sort((a,b)=>b.created-a.created);
   m.innerHTML=`${T.fields.length?"":`<div class="card"><p class="note" style="margin:0">${t("Template ini belum ada medan. Tekan Reka dan lukis petak dahulu.")}</p></div>`}
@@ -368,13 +378,60 @@ function renderTpl(m){const T=tplById(VIEW.tid);if(!T)return go({v:"home"},false
    <div class="card" style="margin-top:12px"><div class="row"><button class="btn sm pri" id="bExport">${t("Export PDF…")}</button><button class="btn sm" id="bExpT">${t("Export template")}</button><button class="btn sm dan" id="bDelT">${t("Padam")}</button></div></div>`;
   $("#rq").oninput=e=>{VIEW.q=e.target.value;const p=e.target.selectionStart;renderTpl(m);const i=$("#rq");i.focus();i.setSelectionRange(p,p)}}
 
+/* ---------- option sets: "-/Yes/No", "Normal/Abnormal", "Yes/No/N/A" ---------- */
+const isDash=v=>/^[-\u2010-\u2015\u2212]$/.test(String(v).trim());
+const splitSlash=raw=>String(raw).replace(/(^|\/)(\s*)N\s*\/\s*A(?=\s*(\/|$))/gi,(m,a,b)=>a+b+m.slice(a.length+b.length).replace("/","\u0001")).split("/").map(x=>x.replace("\u0001","/"));
+const parseOpts=raw=>[...new Set(splitSlash(raw).map(x=>x.trim()).filter(Boolean))];
+const firstDef=vs=>vs.length&&!isDash(vs[0])?vs[0]:"";
+const MCX=document.createElement("canvas").getContext("2d");const txW=x=>{MCX.font="20px Arial,Helvetica,sans-serif";return MCX.measureText(x).width};
+/* printed words, with "Yes/No" style tokens cut into separate words */
+const WCACHE=new WeakMap();function wordsOf(P){if(WCACHE.has(P))return WCACHE.get(P);const out=[];
+  for(const w of P.words){const ps=splitSlash(w[0]);if(ps.filter(Boolean).length<2){out.push(w);continue}const tot=txW(w[0])||1,W=w[3]-w[1];let pre="";
+    ps.forEach((x,i)=>{if(i)pre+="/";if(x)out.push([x,+(w[1]+W*txW(pre)/tot).toFixed(1),w[2],+(w[1]+W*txW(pre+x)/tot).toFixed(1),w[4]]);pre+=x})}
+  WCACHE.set(P,out);return out}
+/* cut one dragged box into a box per option, in proportion to the printed text */
+function splitGroup(raw,b){const vs=parseOpts(raw),sep=/\s\/|\/\s/.test(raw.trim())?" / ":"/",tot=txW(vs.join(sep))||1,W=b[2]-b[0],mn=Math.min((b[3]-b[1])*.45,W/vs.length);let pre="";
+  return vs.map((v,i)=>{if(i)pre+=sep;let a=b[0]+W*txW(pre)/tot,c=b[0]+W*txW(pre+v)/tot;pre+=v;if(c-a<mn){const m=(a+c)/2;a=m-mn/2;c=m+mn/2}return{v,box:[a,b[1],c,b[3]].map(n=>+n.toFixed(1))}})}
+
 /* ---------- designer ---------- */
 let D=null;/* designer state */
+const MK=()=>D.T.mark||(D.T.mark={raw:"-/Yes/No",mode:"grp",def:null,col:null,tpl:null});
+const optI=f=>Math.max(0,Math.min(f.opts.length-1,D.oi||0));
+const mkDef=(M,vs)=>M.def==null||(M.def!==""&&!vs.includes(M.def))?firstDef(vs):M.def;
+function markName(T,P,box,col){const cy=(box[1]+box[3])/2,has=n=>T.fields.some(f=>f.name===n&&(f.col??null)===col);
+  if(col!=null){const s=T.fields.find(f=>f.page===D.pi&&f.type==="choice"&&f.col!=null&&f.col!==col&&Math.abs((bx(f)[1]+bx(f)[3])/2-cy)<5&&!has(f.name));if(s)return s.name}
+  const base=rowLabel(P,box)||bandName(bandLines(P,box,cy-7,cy+7),{});if(!base)return nextName(T);let n=base,k=2;while(has(n))n=`${base} (${k++})`;return n}
+function addMarked(opts){const T=D.T,M=MK(),vs=opts.map(o=>o.v);const f={id:uid(),name:markName(T,T.pages[D.pi],opts[0].box,M.col),type:"choice",page:D.pi,opts,col:M.col,def:mkDef(M,vs)};
+  T.fields.push(f);M.tpl=opts.map(o=>o.box.slice());M.key=vs.join("/");D.step=[];D.sel=f.id;D.oi=0;saveT(T);drawD();renderPanel(true)}
+function markDrag(b){const M=MK(),vs=parseOpts(M.raw);if(!vs.length)return toast(t("Taip sekurang-kurangnya satu pilihan."));
+  if(M.mode==="grp")return addMarked(splitGroup(M.raw,b));
+  D.step.push({v:vs[D.step.length],box:b});if(D.step.length>=vs.length)return addMarked(D.step);D.sel=null;drawD();renderPanel()}
+function markTap(p){const T=D.T,M=MK(),vs=parseOpts(M.raw),at=(b,q)=>{const w=(b[2]-b[0])/2,h=(b[3]-b[1])/2;return[q[0]-w,q[1]-h,q[0]+w,q[1]+h].map(v=>+v.toFixed(1))};
+  if(D.step.length)return markDrag(at(D.step[D.step.length-1].box,p));
+  const h=hit(p);if(h){D.sel=h.f.id;D.oi=h.oi||0;drawD();return renderPanel()}
+  const key=vs.join("/"),sf=T.fields.find(f=>f.id===D.sel);const src=sf&&sf.type==="choice"&&sf.opts.map(o=>o.v).join("/")===key?sf.opts.map(o=>o.box):M.key===key?M.tpl:null;
+  if(!vs.length||!src)return toast(t("Seret dahulu untuk set pertama."));
+  const c=[(src[0][0]+src[0][2])/2,(src[0][1]+src[0][3])/2],dx=Math.abs(p[0]-c[0])<8?0:p[0]-c[0],dy=p[1]-c[1];/* keep rows lined up */
+  addMarked(vs.map((v,i)=>({v,box:[src[i][0]+dx,src[i][1]+dy,src[i][2]+dx,src[i][3]+dy].map(n=>+n.toFixed(1))})))}
+function markPanel(){const T=D.T,M=MK(),vs=parseOpts(M.raw),df=mkDef(M,vs),nc=Math.max(ncol(T),(M.col??0)+1,2);
+  return`<label>${t("Set pilihan, dipisah dengan /")}<input id="mRaw" value="${esc(M.raw)}" autocapitalize="off" autocomplete="off"></label>
+   <div class="row" style="gap:6px;margin:6px 0 10px">${["-/Yes/No","Normal/Abnormal","Yes/No/N/A"].map(x=>`<button class="btn xs" data-mset="${x}" aria-pressed="${M.raw===x}">${x}</button>`).join("")}</div>
+   <p class="legend" style="margin:0 0 4px">${t("Cara tanda")}</p><div class="seg">${[["grp","Sekali seret"],["one","Satu-satu"]].map(([v,l])=>`<button data-mmode="${v}" aria-pressed="${M.mode===v}">${t(l)}</button>`).join("")}</div>
+   ${M.mode==="one"?`<p style="margin:8px 0 0"><span class="legend">${t("Sekarang tanda:")}</span> <b id="mNow">${esc(vs[D.step.length]||"")}</b> <span class="legend" id="mCnt">${D.step.length+1}/${vs.length}</span>${D.step.length?` <button class="btn xs" data-mcancel="1">${t("Batal set ini")}</button>`:""}</p>`:""}
+   <p class="note">${t(M.mode==="grp"?"Seret atas seluruh kumpulan pilihan yang bercetak (cth. dari - sampai No). App bahagikan jadi satu bulatan setiap pilihan.":"Seret satu bulatan untuk setiap pilihan, ikut giliran.")} ${t("Baris seterusnya: tekan sekali di tengah pilihan pertama dan set yang sama diletak di situ.")}</p>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><label>${t("Nilai lalai")}<select id="mDef"><option value="">${t("Tiada")}</option>${vs.map(o=>`<option value="${esc(o)}"${df===o?" selected":""}>${esc(o)}</option>`).join("")}</select></label>
+   <label>${t("Bahagian")}<select id="mCol"><option value="h">${t("Sekali setiap report")}</option>${Array.from({length:nc+1},(_,i)=>`<option value="${i}"${M.col===i?" selected":""}>${t("Lajur")} ${i+1}</option>`).join("")}</select></label></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`}
+/* while typing: refresh only what depends on the set, so focus and taps are not lost */
+function markSync(){const M=MK(),vs=parseOpts(M.raw),df=mkDef(M,vs),q=$("#mDef");if(q)q.innerHTML=`<option value="">${t("Tiada")}</option>${vs.map(o=>`<option value="${esc(o)}"${df===o?" selected":""}>${esc(o)}</option>`).join("")}`;
+  if($("#mNow")){$("#mNow").textContent=vs[0]||"";$("#mCnt").textContent=`1/${vs.length}`}document.querySelectorAll("[data-mset]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mset===M.raw))}
+function nudgeF(f,dir,size){if(f.type!=="choice")return nudge(f,dir,size);const w=size&&size[0]==="w",g=size&&(size[1]==="+"?.5:-.5);
+  (D.grp?f.opts:[f.opts[optI(f)]]).forEach(o=>{if(!size)return nudge(o,dir);const b=o.box,i=w?0:1;if(b[i+2]-b[i]+2*g<2)return;b[i]=+(b[i]-g).toFixed(1);b[i+2]=+(b[i+2]+g).toFixed(1)})}
 function renderDesign(m){const T=tplById(VIEW.tid);if(!T)return go({v:"home"},false);m.className="wide";
   setHead(T.name,true,`<button data-open-t="${T.id}">${t("Report")}</button>`);
-  if(!D||D.T!==T)D={T,pi:VIEW.pi||0,tool:"sel",sel:null,Z:0,sample:false,ptrs:new Map(),drag:null};
+  if(!D||D.T!==T)D={T,pi:VIEW.pi||0,tool:"sel",sel:null,Z:0,sample:false,ptrs:new Map(),drag:null,oi:0,grp:false,step:[]};
   m.innerHTML=`<div class="dz"><div class="tools">
-    <div class="seg" id="dTool">${[["sel","Pilih"],["box","Petak"],["word","Perkataan"]].map(([v,l])=>`<button data-tool="${v}" aria-pressed="${D.tool===v}">${t(l)}</button>`).join("")}</div>
+    <div class="seg" id="dTool">${[["sel","Pilih"],["box","Petak"],["word","Perkataan"],["circ","Bulatan"]].map(([v,l])=>`<button data-tool="${v}" aria-pressed="${D.tool===v}">${t(l)}</button>`).join("")}</div>
     <button class="btn sm" id="dAuto">${t("Auto bulatan…")}</button>
     <span class="row" style="gap:4px"><button class="btn xs" id="dPrev" aria-label="‹">‹</button><span class="legend" id="dPg"></span><button class="btn xs" id="dNext" aria-label="›">›</button></span>
     <span class="row" style="gap:4px"><button class="btn xs" id="dZo" aria-label="Zoom out">−</button><button class="btn xs" id="dZf">⤢</button><button class="btn xs" id="dZi" aria-label="Zoom in">+</button></span>
@@ -388,24 +445,29 @@ function drawD(){const T=D.T,P=T.pages[D.pi],Z=D.Z,dpr=window.devicePixelRatio||
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+"px";cv.style.height=H+"px"}
   const x=cv.getContext("2d");x.setTransform(dpr*Z,0,0,dpr*Z,0,0);x.fillStyle="#fff";x.fillRect(0,0,P.w,P.h);if(D.bg)x.drawImage(D.bg,0,0,P.w,P.h);
   if(D.sample)paintOps(x,pageOps(T,null,D.pi,0,true));
-  if(D.tool==="word"){x.fillStyle="rgba(47,107,255,.10)";x.strokeStyle="rgba(47,107,255,.4)";x.lineWidth=.4;for(const w of P.words){x.fillRect(w[1],w[2],w[3]-w[1],w[4]-w[2])}}
+  const ell=(b,col)=>{x.strokeStyle=col;x.lineWidth=1.2/Z;x.beginPath();x.ellipse((b[0]+b[2])/2,(b[1]+b[3])/2,(b[2]-b[0])/2+2.2,(b[3]-b[1])/2+1.7,0,0,7);x.stroke()};
+  if(D.tool==="word"){x.fillStyle="rgba(47,107,255,.10)";x.strokeStyle="rgba(47,107,255,.4)";x.lineWidth=.4;for(const w of wordsOf(P)){x.fillRect(w[1],w[2],w[3]-w[1],w[4]-w[2])}}
   for(const f of T.fields){if(f.page!==D.pi)continue;const sel=D.sel===f.id,c=TCOL[f.type];x.lineWidth=(sel?1.6:.8)/Z*1.4;x.strokeStyle=c;x.fillStyle=c+(sel?"33":"1a");
     const boxes=f.type==="choice"?f.opts.map(o=>o.box):[f.box];
     boxes.forEach(b=>{x.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);x.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])});
     if(f.type!=="choice"&&!D.sample){x.fillStyle=c;x.font=`600 ${Math.min(6,(f.box[3]-f.box[1])*.6)}px system-ui,sans-serif`;x.fillText((f.col!=null?`[${f.col+1}] `:"")+f.name,f.box[0]+1,f.box[1]+Math.min(6,(f.box[3]-f.box[1])*.6))}
-    if(sel&&f.type!=="choice"){const s=7/Z;x.fillStyle=c;x.fillRect(f.box[2]-s/2,f.box[3]-s/2,s,s)}}
+    if(sel&&f.type==="choice")f.opts.forEach(o=>ell(o.box,"#1c2a9c"));
+    if(sel){const b=f.type==="choice"?f.opts[optI(f)].box:f.box,s=7/Z;x.fillStyle=c;if(f.type==="choice"){x.lineWidth=2.4/Z;x.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}x.fillRect(b[2]-s/2,b[3]-s/2,s,s)}}
+  if(D.tool==="circ")D.step.forEach(o=>ell(o.box,"#e0a100"));
+  if(D.drag&&D.drag.kind==="mark"&&D.down&&D.down.moved){const b=normBox(D.drag.a,D.drag.b),M=MK();x.strokeStyle="#2f6bff";x.lineWidth=1/Z;x.setLineDash([3/Z,2/Z]);x.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);x.setLineDash([]);(M.mode==="grp"?splitGroup(M.raw,b):[{box:b}]).forEach(o=>ell(o.box,"#1c2a9c"))}
   if(D.drag&&D.drag.kind==="new"){const b=normBox(D.drag.a,D.drag.b);x.strokeStyle="#2f6bff";x.setLineDash([3/Z,2/Z]);x.lineWidth=1/Z;x.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);x.setLineDash([])}}
 const normBox=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])].map(v=>+v.toFixed(1));
 function ptPage(e){const r=D.cv.getBoundingClientRect();return[(e.clientX-r.left)/D.Z,(e.clientY-r.top)/D.Z]}
 function hit(p){const T=D.T,s=6/D.Z;const sf=T.fields.find(f=>f.id===D.sel);if(sf&&sf.type!=="choice"&&sf.page===D.pi&&Math.abs(p[0]-sf.box[2])<s&&Math.abs(p[1]-sf.box[3])<s)return{f:sf,part:"rs"};
+  if(sf&&sf.type==="choice"&&sf.page===D.pi){const oi=optI(sf),b=sf.opts[oi].box;if(Math.abs(p[0]-b[2])<s&&Math.abs(p[1]-b[3])<s)return{f:sf,part:"ors",oi}}
   const inb=b=>p[0]>=b[0]-1&&p[0]<=b[2]+1&&p[1]>=b[1]-1&&p[1]<=b[3]+1;
   const cands=T.fields.filter(f=>f.page===D.pi);for(let i=cands.length-1;i>=0;i--){const f=cands[i];if(f.type==="choice"){const oi=f.opts.findIndex(o=>inb(o.box));if(oi>=0)return{f,part:"opt",oi}}else if(inb(f.box))return{f,part:"mv"}}return null}
 function bindStage(){const cv=D.cv,st=D.stage;
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);D.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(D.ptrs.size===2){D.drag={kind:"pinch",d0:pdist(),Z0:D.Z,c:pmid(),sl:st.scrollLeft,stp:st.scrollTop};drawD();return}
     const p=ptPage(e);D.down={x:e.clientX,y:e.clientY,p,sl:st.scrollLeft,stp:st.scrollTop,moved:false};
-    if(D.tool==="box"){D.drag={kind:"new",a:p,b:p};return}
-    if(D.tool==="sel"){const h=hit(p);if(h){D.sel=h.f.id;D.drag={kind:h.part,f:h.f,oi:h.oi,p0:p,orig:clone(h.part==="opt"?h.f.opts[h.oi].box:h.f.box)};drawD();renderPanel();return}}
+    if(D.tool==="box"||D.tool==="circ"){D.drag={kind:D.tool==="box"?"new":"mark",a:p,b:p};return}
+    if(D.tool==="sel"){const h=hit(p);if(h){D.sel=h.f.id;if(h.oi!=null)D.oi=h.oi;D.drag={kind:h.part,f:h.f,oi:h.oi,p0:p,orig:clone(h.oi!=null?h.f.opts.map(o=>o.box):h.f.box)};drawD();renderPanel();return}}
     D.drag={kind:"pan"}};
   cv.onpointermove=e=>{if(!D.ptrs.has(e.pointerId))return;D.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const dg=D.drag;if(!dg)return;
     if(dg.kind==="pinch"&&D.ptrs.size===2){const z=Math.max(.3,Math.min(8,dg.Z0*pdist()/dg.d0)),c=pmid(),r=st.getBoundingClientRect();const k=z/dg.Z0;
@@ -413,17 +475,19 @@ function bindStage(){const cv=D.cv,st=D.stage;
     if(D.down&&Math.hypot(e.clientX-D.down.x,e.clientY-D.down.y)>5)D.down.moved=true;
     if(dg.kind==="pan"){st.scrollLeft=D.down.sl-(e.clientX-D.down.x);st.scrollTop=D.down.stp-(e.clientY-D.down.y);return}
     const p=ptPage(e);
-    if(dg.kind==="new"){dg.b=p;drawD();return}
+    if(dg.kind==="new"||dg.kind==="mark"){dg.b=p;drawD();return}
     if(!D.down.moved)return;const dx=p[0]-dg.p0[0],dy=p[1]-dg.p0[1],o=dg.orig;
     if(dg.kind==="mv")dg.f.box=[o[0]+dx,o[1]+dy,o[2]+dx,o[3]+dy].map(v=>+v.toFixed(1));
-    else if(dg.kind==="opt")dg.f.opts[dg.oi].box=[o[0]+dx,o[1]+dy,o[2]+dx,o[3]+dy].map(v=>+v.toFixed(1));
+    else if(dg.kind==="opt")dg.f.opts.forEach((q,i)=>{if(D.grp||i===dg.oi)q.box=[o[i][0]+dx,o[i][1]+dy,o[i][2]+dx,o[i][3]+dy].map(v=>+v.toFixed(1))});
+    else if(dg.kind==="ors")dg.f.opts.forEach((q,i)=>{if(D.grp||i===dg.oi)q.box=[o[i][0],o[i][1],Math.max(o[i][0]+2,o[i][2]+dx),Math.max(o[i][1]+2,o[i][3]+dy)].map(v=>+v.toFixed(1))});
     else if(dg.kind==="rs")dg.f.box=[o[0],o[1],Math.max(o[0]+4,o[2]+dx),Math.max(o[1]+3,o[3]+dy)].map(v=>+v.toFixed(1));
     drawD()};
   const up=e=>{D.ptrs.delete(e.pointerId);const dg=D.drag;if(D.ptrs.size>0){if(dg&&dg.kind==="pinch")D.drag={kind:"pan"};D.down=null;return}D.drag=null;if(!dg)return;
     const T=D.T;const moved=D.down&&D.down.moved;
     if(dg.kind==="new"){const b=normBox(dg.a,dg.b);if(b[2]-b[0]>4&&b[3]-b[1]>3){const f={id:uid(),name:nextName(T),type:"text",page:D.pi,box:b,col:null,cap:0,align:"left",def:""};T.fields.push(f);D.sel=f.id;saveTsoon(T);renderPanel(true)}drawD();return}
+    if(dg.kind==="mark"){if(e.type==="pointercancel"||!D.down)return drawD();if(!moved)return markTap(D.down.p);const b=normBox(dg.a,dg.b);if(b[2]-b[0]>2&&b[3]-b[1]>2)return markDrag(b);return drawD()}
     if(dg.kind==="pan"&&!moved&&D.down){const p=D.down.p;if(D.tool==="word")return tapWord(p);if(D.tool==="sel"){D.sel=null;drawD();renderPanel()}return}
-    if(["mv","opt","rs"].includes(dg.kind)&&moved){saveTsoon(T);renderPanel()}};
+    if(["mv","opt","rs","ors"].includes(dg.kind)&&moved){saveTsoon(T);renderPanel()}};
   cv.onpointerup=up;cv.onpointercancel=up;
   st.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();zoomBy(e.deltaY<0?1.15:1/1.15,e)},{passive:false})}
 const pdist=()=>{const[a,b]=[...D.ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
@@ -431,7 +495,7 @@ const pmid=()=>{const[a,b]=[...D.ptrs.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)
 function zoomBy(k,e){const st=D.stage,r=st.getBoundingClientRect(),cx=e?e.clientX-r.left:st.clientWidth/2,cy=e?e.clientY-r.top:st.clientHeight/2;const z=Math.max(.3,Math.min(8,D.Z*k)),kk=z/D.Z;
   const sl=st.scrollLeft,stp=st.scrollTop;D.Z=z;drawD();st.scrollLeft=(sl+cx)*kk-cx;st.scrollTop=(stp+cy)*kk-cy}
 function nextName(T){let i=T.fields.length+1;while(T.fields.some(f=>f.name===t("Medan baru")+" "+i))i++;return t("Medan baru")+" "+i}
-function tapWord(p){const T=D.T,P=T.pages[D.pi];const w=P.words.find(w=>p[0]>=w[1]-1&&p[0]<=w[3]+1&&p[1]>=w[2]-1&&p[1]<=w[4]+1);if(!w)return toast(t("tiada perkataan dijumpai"));
+function tapWord(p){const T=D.T,P=T.pages[D.pi];const w=wordsOf(P).find(w=>p[0]>=w[1]-1&&p[0]<=w[3]+1&&p[1]>=w[2]-1&&p[1]<=w[4]+1);if(!w)return toast(t("tiada perkataan dijumpai"));
   const v=w[0].replace(/[.,;:]+$/,""),box=[w[1],w[2],w[3],w[4]];const sf=T.fields.find(f=>f.id===D.sel);
   if(sf&&sf.type==="choice"&&sf.page===D.pi&&!sf.opts.some(o=>o.v===v)){sf.opts.push({v,box})}
   else{const f={id:uid(),name:rowLabel(P,box)||nextName(T),type:"choice",page:D.pi,opts:[{v,box}],col:null,def:""};T.fields.push(f);D.sel=f.id}
@@ -452,7 +516,7 @@ function renderPanel(focusName){const T=D.T,f=T.fields.find(x=>x.id===D.sel),el=
   const hint=D.tool==="word"?t("Tekan perkataan pada borang (cth. Normal) untuk jadikan pilihan bulat. Perkataan seterusnya ditambah pada medan yang sedang dipilih."):D.tool==="box"?t("Seret untuk lukis petak. Dua jari untuk gerak dan zum."):t("Pilih medan, atau guna alat Petak untuk lukis kotak baru.");
   const list=T.fields.filter(x=>x.page===D.pi).sort(fieldOrder);
   const nm=[...new Set(T.fields.map(x=>x.name))];
-  let h=`<p class="note" style="margin:0 0 10px">${hint}</p>`;
+  let h=`${D.tool==="circ"?markPanel():`<p class="note" style="margin:0 0 10px">${hint}</p>`}`;
   if(f){const opt=(arr,cur)=>arr.map(([v,l])=>`<option value="${v}"${cur===v?" selected":""}>${esc(t(l))}</option>`).join("");const nc=Math.max(ncol(T),(f.col??0)+1,2);
     h+=`<h3><span><span class="sw" style="background:${TCOL[f.type]};display:inline-block;margin-right:6px"></span>${esc(f.name)}</span><button class="btn xs dan" data-fa="del">${t("Padam medan")}</button></h3>
     <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -471,9 +535,9 @@ function renderPanel(focusName){const T=D.T,f=T.fields.find(x=>x.id===D.sel),el=
       :f.type==="check"?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-fp="def"${f.def?" checked":""}>${t("Nilai lalai")} ✓</label>`
       :f.type!=="sig"?`<label style="grid-column:1/-1">${t("Nilai lalai")}<input data-fp="def" value="${esc(f.def||"")}" placeholder="${t("Kosong = tiada lalai")}"></label>`:""}
     </div>`;
-    if(f.type==="choice")h+=`<p class="legend" style="margin:12px 0 4px">${t("Pilihan")}</p>${f.opts.map((o,i)=>`<div class="row" style="margin-bottom:6px"><input data-opt="${i}" value="${esc(o.v)}" style="flex:1"><button class="btn xs dan" data-fa="odel" data-i="${i}">${t("Buang")}</button></div>`).join("")}<p class="note">${t("Tambah pilihan: tekan perkataan lain dengan alat Perkataan.")}</p>`;
-    if(f.type!=="choice")h+=`<p class="legend" style="margin:12px 0 4px">${t("Gerak")} · ${t("Saiz")}</p><div class="row" style="gap:14px;align-items:flex-start"><div class="nudge">${["","↑","","←","","→","","↓",""].map(a=>a?`<button class="btn xs" data-nudge="${a}">${a}</button>`:"<span></span>").join("")}</div>
-      <div class="nudge" style="grid-template-columns:repeat(2,52px)"><button class="btn xs" data-size="w-">${t("Lebar")} −</button><button class="btn xs" data-size="w+">${t("Lebar")} +</button><button class="btn xs" data-size="h-">${t("Tinggi")} −</button><button class="btn xs" data-size="h+">${t("Tinggi")} +</button></div></div><p class="note">${t("Seret sudut kanan bawah untuk ubah saiz.")}</p>`;
+    if(f.type==="choice")h+=`<p class="legend" style="margin:12px 0 4px">${t("Pilihan")}</p>${f.opts.map((o,i)=>`<div class="row" style="margin-bottom:6px"><button class="btn xs" data-osel="${i}" aria-pressed="${i===optI(f)}" aria-label="${t("Pilih")} ${esc(o.v)}">◎</button><input data-opt="${i}" value="${esc(o.v)}" style="flex:1;min-width:0"><button class="btn xs dan" data-fa="odel" data-i="${i}">${t("Buang")}</button></div>`).join("")}<button class="btn xs" data-fa="oadd">+ ${t("Tambah pilihan")}</button><p class="note">${t("Tekan ◎ untuk pilih bulatan, kemudian seret, ubah saiz di sudut kanan bawah, atau guna butang di bawah.")}</p><div class="seg" style="margin-top:8px"><button data-ogrp="" aria-pressed="${!D.grp}">${t("Pilihan ini")}</button><button data-ogrp="1" aria-pressed="${D.grp}">${t("Semua pilihan")}</button></div>`;
+    h+=`<p class="legend" style="margin:12px 0 4px">${t("Gerak")} · ${t("Saiz")}</p><div class="row" style="gap:14px;align-items:flex-start"><div class="nudge">${["","↑","","←","","→","","↓",""].map(a=>a?`<button class="btn xs" data-nudge="${a}">${a}</button>`:"<span></span>").join("")}</div>
+      <div class="nudge" style="grid-template-columns:repeat(2,52px)"><button class="btn xs" data-size="w-">${t("Lebar")} −</button><button class="btn xs" data-size="w+">${t("Lebar")} +</button><button class="btn xs" data-size="h-">${t("Tinggi")} −</button><button class="btn xs" data-size="h+">${t("Tinggi")} +</button></div></div>${f.type!=="choice"?`<p class="note">${t("Seret sudut kanan bawah untuk ubah saiz.")}</p>`:""}`;
     h+=`<div class="row" style="margin-top:10px"><button class="btn sm" data-fa="dup">${t("Duplikat")}</button><button class="btn sm" data-fa="cols">${t("Salin ke lajur…")}</button></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`}
   h+=`<h3>${t("Medan")} · ${t("Muka")} ${D.pi+1} <span class="legend">${list.length}</span></h3><div class="flist">${list.map(x=>`<button data-fsel="${x.id}" aria-current="${x.id===D.sel}"><span class="sw" style="background:${TCOL[x.type]}"></span><span>${esc(x.name)}</span><i>${x.col!=null?t("Lajur")+" "+(x.col+1):""}</i></button>`).join("")||`<p class="note" style="padding:8px">—</p>`}</div>
    <div class="row" style="margin-top:8px"><button class="btn sm" data-fa="allcols">${t("Salin semua medan lajur 1 ke lajur lain…")}</button></div>
@@ -492,9 +556,10 @@ function autoDialog(){const T=D.T;openDlg(`<h2>${t("Auto bulatan…")}</h2><labe
   <p class="legend" style="margin:12px 0 4px">${t("Skop")}</p><div class="seg" id="aS"><button data-val="p" aria-pressed="true">${t("Muka ini")}</button><button data-val="all" aria-pressed="false">${t("Semua muka")}</button></div>
   <div class="row" style="margin-top:14px"><button class="btn pri" id="aGo">${t("Cari & cipta")}</button><button class="btn" data-close>${t("Batal")}</button></div>`);
   $("#aS").onclick=e=>{const b=e.target.closest("button");if(!b)return;[...b.parentElement.children].forEach(x=>x.setAttribute("aria-pressed",x===b))};
-  $("#aGo").onclick=()=>{const words=$("#aW").value.split("/").map(s=>s.trim()).filter(Boolean);if(words.length<1)return;T.autoWords=$("#aW").value;
-    const all=$("#aS [aria-pressed=true]").dataset.val==="all";let n=0;(all?T.pages.map((_,i)=>i):[D.pi]).forEach(pi=>n+=autoCircles(T,pi,words));saveT(T);closeDlg();toast(`${n} ${t("pilihan dicipta")}`);drawD();renderPanel()}}
-function autoCircles(T,pi,words){const P=T.pages[pi],low=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");const W=P.words.map(w=>({t:low(w[0]),w,cy:(w[2]+w[4])/2,h:w[4]-w[2]}));
+  $("#aGo").onclick=()=>{const words=parseOpts($("#aW").value);if(words.length<1)return;T.autoWords=$("#aW").value;
+    const all=$("#aS [aria-pressed=true]").dataset.val==="all";let n=0;(all?T.pages.map((_,i)=>i):[D.pi]).forEach(pi=>n+=autoCircles(T,pi,words));saveT(T);closeDlg();if(n)toast(`${n} ${t("pilihan dicipta")}`);else{const M=MK();M.raw=words.join("/");M.def=null;D.step=[];D.tool="circ";document.querySelectorAll("#dTool button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tool==="circ"));saveT(T);
+      toast(t((all?T.pages:[T.pages[D.pi]]).some(p=>p.words.length)?"Tiada padanan. Tanda sendiri dengan alat Bulatan.":"Muka ini tiada teks (scan atau gambar), jadi auto tak boleh cari. Tanda sendiri dengan alat Bulatan."))}drawD();renderPanel()}}
+function autoCircles(T,pi,words){const P=T.pages[pi],low=s=>isDash(s)?"-":s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");const W=wordsOf(P).map(w=>({t:low(w[0]),w,cy:(w[2]+w[4])/2,h:w[4]-w[2]}));
   const used=b=>T.fields.some(f=>f.page===pi&&f.type==="choice"&&f.opts.some(o=>Math.abs(o.box[0]-b[0])<2&&Math.abs(o.box[1]-b[1])<2));
   const found=[];for(const a of W){if(a.t!==low(words[0])||used([a.w[1],a.w[2]]))continue;const opts=[{v:words[0],box:a.w.slice(1)}];let last=a;
     for(const wd of words.slice(1)){const nx=W.filter(b=>b.t===low(wd)&&Math.abs(b.cy-a.cy)<a.h*.7&&b.w[1]>last.w[3]&&b.w[1]-last.w[3]<70).sort((p,q)=>p.w[1]-q.w[1])[0];if(!nx)break;opts.push({v:wd,box:nx.w.slice(1)});last=nx}
@@ -508,14 +573,14 @@ function autoCircles(T,pi,words){const P=T.pages[pi],low=s=>s.toLowerCase().repl
   const freq={};rows.forEach(r=>new Set(r.band.lines.map(l=>l.s)).forEach(x=>freq[x]=(freq[x]||0)+1));
   rows.forEach((r,ri)=>{const first=r.items.reduce((a,b)=>a.cx<b.cx?a:b);let name=bandName(r.band,freq)||(`${t("Item")} ${ri+1}`);
     let base=name,k=2;while(taken.has(name)&&!T.fields.some(f=>f.name===name&&f.page===pi&&Math.abs(bx(f)[1]-first.opts[0].box[1])<3))name=`${base} (${k++})`;taken.add(name);
-    r.items.forEach(it=>{T.fields.push({id:uid(),name,type:"choice",page:pi,opts:it.opts,col:multi?colOf(it.cx):null,def:it.opts[0].v});n++})});return n}
+    r.items.forEach(it=>{T.fields.push({id:uid(),name,type:"choice",page:pi,opts:it.opts,col:multi?colOf(it.cx):null,def:firstDef(words)});n++})});return n}
 
 /* ---------- report editor ---------- */
 function inputFor(T,f,v,attr){const a=`${attr} value="${esc(v??"")}"`;
   if(f.type==="date")return`<input type="date" ${a}>`;if(f.type==="time")return`<input type="time" ${a}>`;
   if(f.type==="num")return`<input inputmode="decimal" ${a} style="text-align:right">`;if(f.type==="multi")return`<textarea ${attr} rows="3">${esc(v??"")}</textarea>`;
   if(f.type==="check")return`<input type="checkbox" ${attr}${v?" checked":""}>`;
-  if(f.type==="choice")return`<div class="seg" ${attr}><button type="button" data-cv="" aria-pressed="${!v}">–</button>${f.opts.map(o=>`<button type="button" data-cv="${esc(o.v)}" aria-pressed="${v===o.v}">${esc(o.v)}</button>`).join("")}</div>`;
+  if(f.type==="choice")return`<div class="seg" ${attr}><button type="button" data-cv="" aria-pressed="${!v}">${f.opts.some(o=>isDash(o.v))?t("Kosong"):"–"}</button>${f.opts.map(o=>`<button type="button" data-cv="${esc(o.v)}" aria-pressed="${v===o.v}">${esc(o.v)}</button>`).join("")}</div>`;
   return`<input ${a}>`}
 function sigHtml(T,R,f,key){if(f.who==="me")return CFG.mysig?`<canvas class="sigthumb" data-sigc="me" width="420" height="120"></canvas>`:`<p class="note">${t("Tandatangan saya belum disimpan (tab Tulisan).")}</p>`;
   const s=R.sig[key];return s?`<div class="row"><canvas class="sigthumb" data-sigc="${esc(key)}" width="420" height="120"></canvas><button class="btn sm" data-sign="${esc(key)}">${t("Tandatangan semula")}</button><button class="btn sm dan" data-unsign="${esc(key)}">${t("Buang")}</button></div>`
@@ -523,7 +588,9 @@ function sigHtml(T,R,f,key){if(f.who==="me")return CFG.mysig?`<canvas class="sig
 function drawSigThumbs(R){document.querySelectorAll("[data-sigc]").forEach(cv=>{const k=cv.dataset.sigc,s=k==="me"?CFG.mysig:R&&R.sig[k];const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);if(!s)return;
   if(s.img){const im=getImg(s.img,()=>drawSigThumbs(R));if(im&&im.naturalWidth){const sc=Math.min(400/s.iw,100/s.ih);x.drawImage(im,10,10+(100-s.ih*sc)/2,s.iw*sc,s.ih*sc)}return}
   x.strokeStyle="#111";x.lineWidth=2.4;x.lineCap="round";x.lineJoin="round";fitStrokes(s.sig,[10,10,410,110]).forEach(st=>{x.beginPath();st.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()})})}
-const SLAB=(f,v)=>{if(v==null||v==="")return"–";const i=f.opts.findIndex(o=>o.v===v);return i<0?"–":String(v).slice(0,8)};
+/* colour index: a printed "-" is neutral, the rest count from 0 */
+const optIx=(f,v)=>{const i=f.opts.findIndex(o=>o.v===v);return i<0?"":isDash(v)?"d":f.opts.slice(0,i).filter(o=>!isDash(o.v)).length};
+const SLAB=(f,v)=>{if(v==null||v==="")return f.opts.some(o=>isDash(o.v))?"":"–";const i=f.opts.findIndex(o=>o.v===v);return i<0?"–":String(v).slice(0,8)};
 function renderRep(m){const R=repById(VIEW.rid),T=R&&tplById(R.tid);if(!T)return go({v:"home"},false);setHead(R.title||T.name,true);
   const hd=names(T,false),un=names(T,true),uText=un.filter(f=>f.type!=="choice"&&f.type!=="sig"),uChoice=un.filter(f=>f.type==="choice"),uSig=un.filter(f=>f.type==="sig");
   const hField=f=>{if(f.type==="sig")return`<div style="grid-column:1/-1"><p class="legend" style="margin:0 0 4px">${esc(f.name)}</p>${sigHtml(T,R,f,f.name)}</div>`;
@@ -542,7 +609,7 @@ function renderRep(m){const R=repById(VIEW.rid),T=R&&tplById(R.tid);if(!T)return
     ${uChoice.length&&n?`<div class="sec"><h3>${t("Pilihan bulat")}<span class="legend" style="font-weight:400">${t("Tekan ⋯ untuk pratetap lajur")}</span></h3>
      <div class="mx" style="--n:${n}"><div class="mxr mxh"><span>${t("Item")}</span>${R.units.map((_,i)=>`<span style="text-align:center">${i+1}</span>`).join("")}</div>
      <div class="mxr"><span class="legend">${t("Semua")}</span>${R.units.map((_,i)=>`<button type="button" class="cell" data-ucol="${i}" style="border-style:dashed;background:transparent">⋯</button>`).join("")}</div>
-     ${uChoice.map(f=>`<div class="mxr"><span class="mxl">${esc(f.name)}</span>${R.units.map((u,i)=>{const v=u[f.name],ix=f.opts.findIndex(o=>o.v===v);return`<button type="button" class="cell" data-cell="${i}" data-cf="${esc(f.name)}" data-i="${ix<0?"":ix}" aria-label="${esc(f.name)} ${i+1}">${esc(SLAB(f,v))}</button>`}).join("")}</div>`).join("")}</div></div>`:""}</div>`:""}
+     ${uChoice.map(f=>`<div class="mxr"><span class="mxl">${esc(f.name)}</span>${R.units.map((u,i)=>{const v=u[f.name],ix=optIx(f,v);return`<button type="button" class="cell" data-cell="${i}" data-cf="${esc(f.name)}" data-i="${ix}" aria-label="${esc(f.name)} ${i+1}">${esc(SLAB(f,v))}</button>`}).join("")}</div>`).join("")}</div></div>`:""}</div>`:""}
    <div class="card"><div class="row"><button class="btn ${R.done?"":"pri"}" id="bDone">${R.done?t("✓ Siap · buka semula"):t("Tandakan siap")}</button><button class="btn" id="bPdf">${t("Muat turun PDF")}</button><button class="btn" id="bDupR">${t("Duplikat report")}</button><button class="btn dan" id="bDelR">${t("Padam report")}</button></div><p class="note" id="rSt"></p></div>
    <div class="card"><h2>${t("Pratonton")}<button class="btn sm" id="bSeed">${t("Gaya baru")}</button></h2><div class="pv" id="pv"></div></div>`;
   drawSigThumbs(R);schedulePv(0)}
@@ -626,16 +693,22 @@ document.addEventListener("click",async e=>{const el=e.target.closest("button,[d
       for(let i=0;i<T.pages.length;i++)await db.del(`bg:${T.id}:${i}`);await db.del("src:"+T.id);await db.del("tpl:"+T.id);TPL=TPL.filter(x=>x!==T);return go({v:"home"})}}
   /* designer */
   if(VIEW.v==="design"&&D){const T=D.T,f=T.fields.find(x=>x.id===D.sel);
-    if(d.tool){D.tool=d.tool;[...el.parentElement.children].forEach(x=>x.setAttribute("aria-pressed",x===el));drawD();renderPanel();return}
-    if(el.id==="dPrev"||el.id==="dNext"){D.pi+=el.id==="dPrev"?-1:1;D.sel=null;VIEW.pi=D.pi;history.replaceState(VIEW,"");return loadPage()}
+    if(d.mset){const M=MK();M.raw=d.mset;M.def=null;D.step=[];saveT(T);drawD();return renderPanel()}
+    if(d.mmode){MK().mode=d.mmode;D.step=[];saveT(T);drawD();return renderPanel()}
+    if(d.mcancel){D.step=[];drawD();return renderPanel()}
+    if(d.osel!==undefined){D.oi=+d.osel;drawD();return renderPanel()}
+    if(d.ogrp!==undefined){D.grp=!!d.ogrp;return renderPanel()}
+    if(d.fa==="oadd"&&f){const b=f.opts[f.opts.length-1].box,w=b[2]-b[0]+4;let k=f.opts.length+1;while(f.opts.some(o=>o.v===t("Pilihan baru")+" "+k))k++;f.opts.push({v:t("Pilihan baru")+" "+k,box:[b[0]+w,b[1],b[2]+w,b[3]].map(v=>+v.toFixed(1))});D.oi=f.opts.length-1;D.grp=false;saveT(T);drawD();return renderPanel()}
+    if(d.tool){D.tool=d.tool;D.step=[];[...el.parentElement.children].forEach(x=>x.setAttribute("aria-pressed",x===el));drawD();renderPanel();return}
+    if(el.id==="dPrev"||el.id==="dNext"){D.pi+=el.id==="dPrev"?-1:1;D.sel=null;D.step=[];VIEW.pi=D.pi;history.replaceState(VIEW,"");return loadPage()}
     if(el.id==="dZi")return zoomBy(1.25);if(el.id==="dZo")return zoomBy(.8);if(el.id==="dZf"){fitZoom();return drawD()}
     if(el.id==="dSample"){D.sample=!D.sample;el.setAttribute("aria-pressed",D.sample);return drawD()}
     if(el.id==="dAuto")return autoDialog();
-    if(d.fsel){D.sel=d.fsel;drawD();renderPanel();const g=T.fields.find(x=>x.id===d.fsel),b=bx(g);D.stage.scrollTo({left:b[0]*D.Z-40,top:b[1]*D.Z-80,behavior:"smooth"});return}
-    if(d.nudge&&f){nudge(f,d.nudge);saveTsoon(T);return drawD()}
-    if(d.size&&f){nudge(f,null,d.size);saveTsoon(T);return drawD()}
+    if(d.fsel){D.sel=d.fsel;D.oi=0;drawD();renderPanel();const g=T.fields.find(x=>x.id===d.fsel),b=bx(g);D.stage.scrollTo({left:b[0]*D.Z-40,top:b[1]*D.Z-80,behavior:"smooth"});return}
+    if(d.nudge&&f){nudgeF(f,d.nudge);saveTsoon(T);return drawD()}
+    if(d.size&&f){nudgeF(f,null,d.size);saveTsoon(T);return drawD()}
     if(d.fa==="del"&&f){if(d.sure!=="1"){d.sure="1";el.textContent=t("Tekan lagi");return}T.fields=T.fields.filter(x=>x!==f);D.sel=null;saveT(T);drawD();return renderPanel()}
-    if(d.fa==="odel"&&f){f.opts.splice(+d.i,1);if(!f.opts.length)T.fields=T.fields.filter(x=>x!==f);saveT(T);drawD();return renderPanel()}
+    if(d.fa==="odel"&&f){f.opts.splice(+d.i,1);if(!f.opts.length)T.fields=T.fields.filter(x=>x!==f);else if(f.def&&!f.opts.some(o=>o.v===f.def))f.def="";saveT(T);drawD();return renderPanel()}
     if(d.fa==="dup"&&f){const g=clone(f);g.id=uid();g.name=nextName(T);const sh=b=>[b[0],b[1]+(b[3]-b[1])+3,b[2],b[3]+(b[3]-b[1])+3].map(v=>+v.toFixed(1));if(g.type==="choice")g.opts.forEach(o=>o.box=sh(o.box));else g.box=sh(g.box);T.fields.push(g);D.sel=g.id;saveT(T);drawD();return renderPanel(true)}
     if(d.fa==="cols"&&f)return colsDialog(T,[f]);
     if(d.fa==="allcols"){const fs=T.fields.filter(x=>x.page===D.pi&&(x.col===0));if(!fs.length)return toast(t("Tiada medan di lajur 1 muka ini."));return colsDialog(T,fs)}
@@ -645,7 +718,7 @@ document.addEventListener("click",async e=>{const el=e.target.closest("button,[d
     const seg=el.closest("[data-h],[data-uf]");if(seg&&d.cv!==undefined&&seg.classList.contains("seg")){const v=d.cv;if(seg.dataset.h!=null){const f=names(T,false).find(x=>x.name===seg.dataset.h);if(f.shared){T.shared[f.name]=v;saveT(T)}else R.h[f.name]=v}
       [...seg.children].forEach(x=>x.setAttribute("aria-pressed",x===el));saveRsoon(R);return schedulePv(100)}
     if(d.cell!==undefined&&d.cf){const f=names(T,true).find(x=>x.name===d.cf),u=R.units[+d.cell];const vals=["",...f.opts.map(o=>o.v)];const cur=vals.indexOf(u[f.name]??"");
-      const order=[...f.opts.map(o=>o.v),""];const nx=order[(order.indexOf(u[f.name]??"")+1)%order.length];u[f.name]=nx;const ix=f.opts.findIndex(o=>o.v===nx);el.dataset.i=ix<0?"":ix;el.textContent=SLAB(f,nx);saveRsoon(R);return schedulePv(150)}
+      const order=[...f.opts.map(o=>o.v),""];const nx=order[(order.indexOf(u[f.name]??"")+1)%order.length];u[f.name]=nx;el.dataset.i=optIx(f,nx);el.textContent=SLAB(f,nx);saveRsoon(R);return schedulePv(150)}
     if(d.ucol!==undefined){const i=+d.ucol,u=R.units[i];const modes=["first","clr","def"];const md=modes[((+el.dataset.m||0))%3];el.dataset.m=((+el.dataset.m||0)+1)%3;
       names(T,true).filter(f=>f.type==="choice").forEach(f=>u[f.name]=md==="first"?(f.opts[0]||{}).v||"":md==="clr"?"":defVal(f));toast(`${t("Unit ")}${i+1}: ${t(md==="first"?"Semua pilihan pertama":md==="clr"?"Kosongkan":"Ikut lalai")}`);saveR(R);return render()}
     if(el.id==="bAddU"){R.units.push(newUnit(T));saveR(R);return render()}
@@ -660,6 +733,7 @@ document.addEventListener("click",async e=>{const el=e.target.closest("button,[d
 document.addEventListener("input",e=>{const el=e.target,d=el.dataset;
   if(VIEW.v==="design"&&D){const T=D.T,f=T.fields.find(x=>x.id===D.sel);
     if(el.id==="tName"){T.name=el.value;$("#hTitle").textContent=el.value;return saveTsoon(T)}
+    if(el.id==="mRaw"){const M=MK();M.raw=el.value;M.def=null;if(D.step.length){D.step=[];drawD()}markSync();return saveTsoon(T)}
     if(!f)return;
     if(d.opt!==undefined){const o=f.opts[+d.opt],old=o.v;o.v=el.value;if(f.def===old)f.def=el.value;saveTsoon(T);return drawD()}
     if(d.fp==="name"){const old=f.name;f.name=el.value;saveTsoon(T);drawD();const li=document.querySelector(`[data-fsel="${f.id}"] span:nth-child(2)`);if(li)li.textContent=el.value;return}
@@ -670,7 +744,10 @@ document.addEventListener("input",e=>{const el=e.target,d=el.dataset;
     const val=el.type==="checkbox"?el.checked:el.value;
     if(d.h!=null){const f=names(T,false).find(x=>x.name===d.h);if(f.shared){T.shared[f.name]=val;saveTsoon(T)}else R.h[f.name]=val;saveRsoon(R);return schedulePv()}
     if(d.uf!=null){const i=+el.closest("[data-u]").dataset.u;R.units[i][d.uf]=val;saveRsoon(R);return schedulePv()}}});
-document.addEventListener("change",e=>{const el=e.target,d=el.dataset;if(VIEW.v!=="design"||!D)return;const T=D.T,f=T.fields.find(x=>x.id===D.sel);if(!f)return;
+document.addEventListener("change",e=>{const el=e.target,d=el.dataset;if(VIEW.v!=="design"||!D)return;const T=D.T,f=T.fields.find(x=>x.id===D.sel);
+  if(el.id==="mRaw")return;
+  if(el.id==="mDef"||el.id==="mCol"){const M=MK();if(el.id==="mDef")M.def=el.value;else M.col=el.value==="h"?null:+el.value;return saveT(T)}
+  if(!f)return;
   if(d.fp==="type"){const nt=el.value;if(nt==="choice"&&f.type!=="choice"){f.opts=[{v:"✓",box:f.box}]}else if(nt!=="choice"&&f.type==="choice"){f.box=bx(f);delete f.opts}f.type=nt;f.def=nt==="check"?false:"";if(nt==="sig")f.who=f.who||"rep"}
   else if(d.fp==="scope"){f.col=el.value==="h"?null:+el.value;if(f.col!=null)f.shared=false}
   else if(d.fp==="shared")f.shared=el.checked;
@@ -682,7 +759,7 @@ window.addEventListener("resize",()=>{if(VIEW.v==="design"&&D)drawD()});
 document.addEventListener("keydown",e=>{if(VIEW.v!=="design"||!D||!$("#dlg").hidden)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const T=D.T,f=T.fields.find(x=>x.id===D.sel);
   if(e.key==="Escape"){D.sel=null;drawD();renderPanel();return}if(!f)return;
   const A={ArrowLeft:"←",ArrowRight:"→",ArrowUp:"↑",ArrowDown:"↓"}[e.key];
-  if(A&&f.type!=="choice"){e.preventDefault();if(e.shiftKey)nudge(f,null,{"←":"w-","→":"w+","↑":"h-","↓":"h+"}[A]);else nudge(f,A);saveTsoon(T);drawD();return}
+  if(A){e.preventDefault();if(e.shiftKey)nudgeF(f,null,{"←":"w-","→":"w+","↑":"h-","↓":"h+"}[A]);else nudgeF(f,A);saveTsoon(T);drawD();return}
   if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();T.fields=T.fields.filter(x=>x!==f);D.sel=null;saveT(T);drawD();renderPanel()}});
 
 /* ---------- start ---------- */
