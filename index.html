@@ -95,6 +95,9 @@ textarea{min-height:64px;resize:vertical}
 .pk label:last-child{border:0}
 #pad{width:100%;height:220px;background:#fff;border:2px dashed #9aa3b8;border-radius:10px;touch-action:none;display:block;margin-top:4px}
 .sigthumb{width:210px;height:60px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.sgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:210px;overflow:auto}
+.sgl button{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.sgl .sigthumb{width:100%;height:auto;display:block;margin-bottom:4px}
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:6px}
 .g{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px;display:grid;place-items:center;min-height:74px;position:relative}
 .g svg{height:44px;width:auto;max-width:100%}
@@ -133,7 +136,15 @@ const EN={"Isi Report":"Isi Report","Kembali":"Back","Template":"Templates","Tul
 "Guna untuk pilihan yang sama":"Use for same options","Guna untuk semua set":"Use for all sets","set ditukar":"sets changed",
 "Jarak antara pilihan (pt)":"Space between options (pt)","Jarak sama untuk pilihan yang sama":"Same spacing for same options",
 "Undur":"Undo","Buat semula":"Redo","Tanda ✓ diletak dalam kotak ☐ yang bercetak kalau ada, atau atas perkataan. Seret untuk ubah.":"The tick goes in the printed ☐ box if there is one, or on the word. Drag to move it.",
-"Bulatkan":"Circle","Tanda ✓":"Tick ✓","Tandatangan":"Signature",
+"Bulatkan":"Circle",
+"Seret di tempat tandatangan patut diletak.":"Drag where the signature should go.",
+"Tandatangan tersimpan":"Saved signatures","+ Tambah tandatangan":"+ Add signature","Nama":"Name","Tambah tandatangan":"Add signature",
+"Simpan sekali di sini, kemudian pilih dalam mana-mana report.":"Save them once here, then pick them in any report.",
+"Guna tandatangan tersimpan":"Use a saved signature","Atau tandatangan dalam kotak":"Or sign in the box",
+"Simpan untuk diguna lagi":"Save to use again","Tarikh tandatangan":"Date of signature","Tandatangan disimpan.":"Signature saved.",
+"Cetak tarikh tandatangan":"Print the signature date","Tidak":"No","Di bawah tandatangan":"Below the signature","Di kanan tandatangan":"Right of the signature",
+"Tarikh diambil dari":"Date comes from","Diisi sendiri":"Typed in the report",
+"Tarikh ini belum dicetak pada borang. Dalam Reka, pilih medan tandatangan ini dan tetapkan Cetak tarikh tandatangan.":"This date is not printed on the form yet. In Design, select this signature field and set Print the signature date.","Tanda ✓":"Tick ✓","Tandatangan":"Signature",
 "Bahagian":"Scope","Sekali setiap report":"Once per report","Setiap unit (lajur)":"Per unit (column)","Lajur":"Column","Kongsi dengan semua report":"Shared by all reports",
 "Saiz tulisan (pt)":"Writing size (pt)","Auto":"Auto","Jajaran":"Align","Kiri":"Left","Tengah":"Centre","Kanan":"Right","Nilai lalai":"Default value","Pilihan":"Options",
 "Format tarikh":"Date format","Format masa":"Time format","Siapa tandatangan":"Who signs","Saya (tandatangan tersimpan)":"Me (saved signature)","Isi setiap report":"Signed in each report","Warna dakwat":"Ink colour","Biru":"Blue","Hitam":"Black",
@@ -154,7 +165,7 @@ const EN={"Isi Report":"Isi Report","Kembali":"Back","Template":"Templates","Tul
 "Report ini":"This report","set borang":"form sets","Tambah pilihan: tekan perkataan lain dengan alat Perkataan.":"Add options: tap more words with the Word tool.",
 "pilihan dicipta":"choices created","medan disalin":"fields copied","Tiada medan di lajur 1 muka ini.":"No column 1 fields on this page.","Medan baru":"New field",
 "Tekan ⋯ untuk pratetap lajur":"Tap ⋯ for column presets","Unit ":"Unit ","Padam unit":"Delete unit","Semua pilihan pertama":"All first option","Ikut lalai":"Use defaults",
-"Template contoh":"Sample template","Ya":"Yes","Tidak":"No","Gambar ini terlalu kecil":"This image is too small","Seret sudut kanan bawah untuk ubah saiz.":"Drag the bottom-right corner to resize.",
+"Template contoh":"Sample template","Ya":"Yes","Gambar ini terlalu kecil":"This image is too small","Seret sudut kanan bawah untuk ubah saiz.":"Drag the bottom-right corner to resize.",
 "Muka surat dalam template":"Pages in template",
 "Tukar bahasa":"Change language","Isi Report sandaran":"Isi Report backup","Fail ini bukan template Isi Report.":"This is not an Isi Report template file.","Fail ini bukan sandaran Isi Report.":"This is not an Isi Report backup file.","Tiada tulisan dijumpai dalam gambar.":"No writing found in the photo.",
 "Bulatan":"Circle","Set pilihan, dipisah dengan /":"Option set, separated by /","Cara tanda":"How to mark","Sekali seret":"One drag","Satu-satu":"One by one",
@@ -173,7 +184,7 @@ const db=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=i
   const tx=async(mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const x=d.transaction("kv",mode),s=x.objectStore("kv");const r=fn(s);x.oncomplete=()=>res(r&&r.result);x.onerror=()=>rej(x.error)})};
   return{get:k=>tx("readonly",s=>s.get(k)),set:(k,v)=>tx("readwrite",s=>s.put(v,k)),del:k=>tx("readwrite",s=>s.delete(k)),
     all:async pre=>{const d=await open();return new Promise((res,rej)=>{const out=[];const x=d.transaction("kv").objectStore("kv").openCursor(IDBKeyRange.bound(pre,pre+"\uffff"));x.onsuccess=e=>{const c=e.target.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};x.onerror=()=>rej(x.error)})}}})();
-let TPL=[],REP=[],CFG={size:1,mess:1,wt:1.5,seed:7,bad:[],lang:"en",mysig:null};
+let TPL=[],REP=[],CFG={size:1,mess:1,wt:1.5,seed:7,bad:[],lang:"en",mysig:null,sigs:[]};
 const saveT=T=>{hist();return db.set("tpl:"+T.id,T)},saveR=R=>{hist();return db.set("rep:"+R.id,R)},saveCfg=()=>db.set("cfg",CFG);
 let rT={};const saveRsoon=R=>{hist();clearTimeout(rT[R.id]);rT[R.id]=setTimeout(()=>saveR(R),300)};
 let tT={};const saveTsoon=T=>{hist();clearTimeout(tT[T.id]);tT[T.id]=setTimeout(()=>saveT(T),300)};
@@ -252,7 +263,11 @@ function valueOf(T,R,f,set){if(f.col!=null){const u=R.units[set*ncol(T)+f.col];r
 
 /* ---------- drawing ops for one page of one report ---------- */
 function autoCap(f){const h=f.box[3]-f.box[1];return f.cap||Math.max(2.5,Math.min(h*.58,8))}
-function drawField(ops,T,R,f,v,K,sample){const b=f.box;
+function drawField(ops,T,R,f,v,K,sample,sdt){let b=f.box;
+  if(f.type==="sig"&&f.dt){const w=b[2]-b[0],h=b[3]-b[1],below=f.dt==="below",ds=sample?fmtDate("2026-12-01",f.fmt):v?fmtDate(sdt,f.fmt):"";/* part of the box is kept for the date */
+    const db=below?[b[0],b[3]-h*.3,b[2],b[3]]:[b[2]-w*.38,b[1],b[2],b[3]],dh=db[3]-db[1],cap=Math.max(2.5,Math.min(dh*(below?.72:.4),8));
+    if(ds)write(ops,ds,{x:(db[0]+db[2])/2,y:(db[1]+db[3]+cap)/2,cap,maxW:db[2]-db[0]-3,align:"center",key:K+"d"},f.ink==="black"?BLACK:null);
+    b=below?[b[0],b[1],b[2],db[1]]:[b[0],b[1],db[0],b[3]]}
   if(f.type==="choice"){if(v==null||v==="")return;const o=f.opts.find(o=>o.v===v);if(o){if(howOf(f)==="tick")tick(ops,o.box,K);else circle(ops,o.box,K)}return}
   if(f.type==="check"){if(!v)return;const h=b[3]-b[1];write(ops,"✓",{x:(b[0]+b[2])/2,y:b[1]+h*.82,cap:Math.min(h*.8,10),align:"center",key:K},f.ink==="black"?BLACK:null);return}
   if(f.type==="sig"){const s=v;if(!s)return;const col=f.ink==="black"?BLACK:PEN;const box=[b[0]+1,b[1]+1,b[2]-1,b[3]-1];
@@ -265,15 +280,22 @@ function drawField(ops,T,R,f,v,K,sample){const b=f.box;
     lines.slice(0,Math.max(1,Math.floor((h+lh-cap*1.6)/lh))).forEach((ln,i)=>write(ops,ln,{x,y:b[1]+cap*1.35+i*lh,cap,maxW:w-3,align:al,key:K+"l"+i},col));return}
   write(ops,String(s),{x,y:b[1]+(h+cap)/2,cap,maxW:w-3,align:al,key:K},col)}
 function wrap(txt,cap,maxW,K){const out=[];for(const para of txt.split(/\n/)){let line="";for(const w of para.split(/\s+/)){if(!w)continue;const tryL=(line+" "+w).trim();if(line&&measure(tryL,cap,K)>maxW){out.push(line);line=w}else line=tryL}out.push(line)}return out}
+/* signature dates: R.sd[key] is what the user chose ("" = no date); otherwise the day it was signed, or the day the report was made for "Me" */
+const isoDay=x=>{const d=x?new Date(x):new Date();return isNaN(d)?"":`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const sigOf=(R,f,key)=>f.who==="me"?CFG.mysig:R.sig[key];
+const sigDate=(R,f,key)=>R.sd&&R.sd[key]!=null?R.sd[key]:f.who==="me"?isoDay(R.created):R.sig[key]?isoDay(R.sig[key].at):"";
+const linkedSig=(T,f)=>f.type==="date"&&f.src?T.fields.find(x=>x.type==="sig"&&x.name===f.src&&(x.col!=null)===(f.col!=null)):null;
+const TINT={};function tinted(im,src,col){const k=col.join()+src;if(!TINT[k]){const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");x.drawImage(im,0,0);x.globalCompositeOperation="source-in";x.fillStyle=`rgb(${k.split("data:")[0]})`;x.fillRect(0,0,c.width,c.height);TINT[k]=c}return TINT[k]}
 function pageOps(T,R,pi,set,sample){const ops=[];
   for(const f of T.fields){if(f.page!==pi)continue;const K=`${R?R.id:"s"}|${set}|${f.id}`;
-    let v;if(sample){v=f.type==="choice"?(f.opts[0]||{}).v:f.type==="check"?true:f.type==="sig"?CFG.mysig||null:f.type==="num"?"123.4":f.name||"Abc"}
-    else{if(f.col!=null&&!R.units[set*ncol(T)+f.col])continue;v=f.type==="sig"?(f.who==="me"?CFG.mysig:(R.sig[f.col!=null?f.name+"#"+(set*ncol(T)+f.col):f.name])):valueOf(T,R,f,set)}
-    drawField(ops,T,R,f,v,K,sample)}return ops}
+    let v,sdt;if(sample){v=f.type==="choice"?(f.opts[0]||{}).v:f.type==="check"?true:f.type==="sig"?CFG.mysig||null:f.type==="num"?"123.4":f.name||"Abc"}
+    else{if(f.col!=null&&!R.units[set*ncol(T)+f.col])continue;const sk=n=>f.col!=null?n+"#"+(set*ncol(T)+f.col):n,ls=linkedSig(T,f);
+      if(f.type==="sig"){v=sigOf(R,f,sk(f.name));sdt=sigDate(R,f,sk(f.name))}else v=ls?(sigOf(R,ls,sk(ls.name))?sigDate(R,ls,sk(ls.name)):""):valueOf(T,R,f,set)}
+    drawField(ops,T,R,f,v,K,sample,sdt)}return ops}
 const penCss=`rgb(${PEN.join(",")})`;
 function paintOps(ctx,ops){ctx.lineJoin="round";ctx.lineCap="round";
   for(const op of ops){if(op.k){const p=PATH[op.k];if(!p)continue;ctx.save();const css=op.c?`rgb(${op.c.join(",")})`:penCss;ctx.fillStyle=css;ctx.strokeStyle=css;const m=op.m;ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f);ctx.fill(p,"evenodd");if(CFG.wt>0){ctx.lineWidth=CFG.wt;ctx.stroke(p)}ctx.restore()}
-    else if(op.img){const im=getImg(op.img);if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,op.x,op.y,op.w,op.h)}
+    else if(op.img){const im=getImg(op.img);if(im&&im.complete&&im.naturalWidth)ctx.drawImage(op.col?tinted(im,op.img,op.col):im,op.x,op.y,op.w,op.h)}
     else{ctx.save();ctx.lineWidth=op.lw;ctx.strokeStyle=op.c?`rgb(${op.c.join(",")})`:penCss;ctx.globalAlpha=op.c?1:.94;ctx.beginPath();op.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.restore()}}}
 
 /* ---------- page backgrounds (rendered once at import, kept in IndexedDB) ---------- */
@@ -352,7 +374,7 @@ function render(){const m=$("#main");m.className="";const v=VIEW.v;
 let H={key:null,cur:"",un:[],re:[],tag:null,at:0},HTAG=null;/* HTAG: typing in one box, or holding an arrow key, is one step */
 const hKey=()=>VIEW.v==="design"&&D?"d:"+D.T.id:VIEW.v==="rep"?"r:"+VIEW.rid:null;
 function snap(){if(VIEW.v==="design"){const T=D.T;return JSON.stringify({fields:T.fields,name:T.name,colStep:T.colStep||0})}
-  const R=repById(VIEW.rid),T=tplById(R.tid);return JSON.stringify({title:R.title,h:R.h,units:R.units,sig:R.sig,done:R.done,shared:T.shared})}
+  const R=repById(VIEW.rid),T=tplById(R.tid);return JSON.stringify({title:R.title,h:R.h,units:R.units,sig:R.sig,sd:R.sd||{},done:R.done,shared:T.shared})}
 function histOpen(){const k=hKey();if(H.key!==k)H={key:k,cur:snap(),un:[],re:[],tag:null,at:0}}
 function hist(){const k=hKey();if(!k||H.key!==k)return;const s=snap();if(s===H.cur)return;const now=Date.now();
   if(!(HTAG&&H.tag===HTAG&&now-H.at<1500&&H.un.length)){H.un.push(H.cur);if(H.un.length>50)H.un.shift()}
@@ -390,9 +412,10 @@ async function newTemplate(kind){const note=$("#hNote");
   catch(err){note.textContent=t("Tak dapat baca fail: ")+err.message;console.error(err)}}
 /* signature and handwriting settings travel with the backup; what this device already has is never replaced */
 const PEN0={size:1,mess:1,wt:1.5,seed:7,bad:[]};
-const penCfg=()=>({mysig:CFG.mysig,size:CFG.size,mess:CFG.mess,wt:CFG.wt,seed:CFG.seed,bad:CFG.bad});
+const penCfg=()=>({mysig:CFG.mysig,sigs:CFG.sigs,size:CFG.size,mess:CFG.mess,wt:CFG.wt,seed:CFG.seed,bad:CFG.bad});
 const okSig=g=>g&&typeof g==="object"&&(Array.isArray(g.sig)&&g.sig.length>0||typeof g.img==="string"&&g.img.startsWith("data:image/")&&g.iw>0&&g.ih>0);
 async function restorePen(p){if(!p||typeof p!=="object")return;if(!CFG.mysig&&okSig(p.mysig))CFG.mysig=p.mysig;
+  if(Array.isArray(p.sigs))for(const g of p.sigs)if(okSig(g)&&!CFG.sigs.some(x=>x.id===g.id))CFG.sigs.push({...g,id:String(g.id||uid()),name:String(g.name||"")});
   if(Object.keys(PEN0).every(k=>JSON.stringify(CFG[k])===JSON.stringify(PEN0[k]))){for(const k of["size","mess","wt","seed"])if(isFinite(p[k])&&p[k]!==null)CFG[k]=+p[k];if(Array.isArray(p.bad))CFG.bad=p.bad.filter(k=>k in G)}
   await saveCfg()}
 async function importTemplate(d,note,keepId){if(!d||!d.tpl)throw new Error(t("Fail ini bukan template Isi Report."));const T=clone(d.tpl);if(!keepId||TPL.some(x=>x.id===T.id))T.id=uid();T.shared=T.shared||{};
@@ -494,7 +517,7 @@ function renderDesign(m){const T=tplById(VIEW.tid);if(!T)return go({v:"home"},fa
   setHead(T.name,true,histHtml()+`<button data-open-t="${T.id}">${t("Report")}</button>`);
   if(!D||D.T!==T)D={T,pi:VIEW.pi||0,tool:"sel",sel:null,Z:0,sample:false,ptrs:new Map(),drag:null,oi:0,grp:false,step:[]};histOpen();histBtns();
   m.innerHTML=`<div class="dz"><div class="tools">
-    <div class="seg" id="dTool">${[["sel","Pilih"],["box","Petak"],["word","Perkataan"],["circ","Bulatan"]].map(([v,l])=>`<button data-tool="${v}" aria-pressed="${D.tool===v}">${t(l)}</button>`).join("")}</div>
+    <div class="seg" id="dTool">${[["sel","Pilih"],["box","Petak"],["word","Perkataan"],["circ","Bulatan"],["sign","Tandatangan"]].map(([v,l])=>`<button data-tool="${v}" aria-pressed="${D.tool===v}">${t(l)}</button>`).join("")}</div>
     <button class="btn sm" id="dAuto">${t("Auto bulatan…")}</button>
     <span class="row" style="gap:4px"><button class="btn xs" id="dPrev" aria-label="‹">‹</button><span class="legend" id="dPg"></span><button class="btn xs" id="dNext" aria-label="›">›</button></span>
     <span class="row" style="gap:4px"><button class="btn xs" id="dZo" aria-label="Zoom out">−</button><button class="btn xs" id="dZf">⤢</button><button class="btn xs" id="dZi" aria-label="Zoom in">+</button></span>
@@ -531,7 +554,7 @@ function bindStage(){const cv=D.cv,st=D.stage;
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);D.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(D.ptrs.size===2){D.drag={kind:"pinch",d0:pdist(),Z0:D.Z,c:pmid(),sl:st.scrollLeft,stp:st.scrollTop};drawD();return}
     const p=ptPage(e);D.down={x:e.clientX,y:e.clientY,p,sl:st.scrollLeft,stp:st.scrollTop,moved:false};
-    if(D.tool==="box"||D.tool==="circ"){D.drag={kind:D.tool==="box"?"new":"mark",a:p,b:p};return}
+    if(D.tool==="box"||D.tool==="circ"||D.tool==="sign"){D.drag={kind:D.tool==="circ"?"mark":"new",a:p,b:p};return}
     if(D.tool==="sel"){const h=hit(p);if(h){D.sel=h.f.id;if(h.oi!=null)D.oi=h.oi;D.drag={kind:h.part,f:h.f,oi:h.oi,p0:p,orig:clone(h.oi!=null?h.f.opts.map(o=>o.box):h.f.box)};drawD();renderPanel();return}}
     D.drag={kind:"pan"}};
   cv.onpointermove=e=>{if(!D.ptrs.has(e.pointerId))return;D.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const dg=D.drag;if(!dg)return;
@@ -549,7 +572,7 @@ function bindStage(){const cv=D.cv,st=D.stage;
     drawD()};
   const up=e=>{D.ptrs.delete(e.pointerId);const dg=D.drag;if(D.ptrs.size>0){if(dg&&dg.kind==="pinch")D.drag={kind:"pan"};D.down=null;return}D.drag=null;if(!dg)return;
     const T=D.T;const moved=D.down&&D.down.moved;
-    if(dg.kind==="new"){const b=normBox(dg.a,dg.b);if(b[2]-b[0]>4&&b[3]-b[1]>3){const f={id:uid(),name:nextName(T),type:"text",page:D.pi,box:b,col:null,cap:0,align:"left",def:""};T.fields.push(f);D.sel=f.id;saveTsoon(T);renderPanel(true)}drawD();return}
+    if(dg.kind==="new"){const b=normBox(dg.a,dg.b);if(b[2]-b[0]>4&&b[3]-b[1]>3){const f={id:uid(),name:nextName(T),type:"text",page:D.pi,box:b,col:null,cap:0,align:"left",def:""};if(D.tool==="sign"){let n=t("Tandatangan"),k=2;while(T.fields.some(x=>x.name===n))n=`${t("Tandatangan")} (${k++})`;Object.assign(f,{type:"sig",who:"rep",name:n,align:"center"})}T.fields.push(f);D.sel=f.id;saveTsoon(T);renderPanel(true)}drawD();return}
     if(dg.kind==="mark"){if(e.type==="pointercancel"||!D.down)return drawD();if(!moved)return markTap(D.down.p);const b=normBox(dg.a,dg.b);if(b[2]-b[0]>2&&b[3]-b[1]>2)return markDrag(b);return drawD()}
     if(dg.kind==="pan"&&!moved&&D.down){const p=D.down.p;if(D.tool==="word")return tapWord(p);if(D.tool==="sel"){D.sel=null;drawD();renderPanel()}return}
     if(["mv","opt","rs","ors"].includes(dg.kind)&&moved){saveTsoon(T);renderPanel()}};
@@ -578,7 +601,7 @@ function bandLines(P,box,top,bot){const ws=P.words.filter(w=>w[3]<=box[0]-2&&(w[
 function bandName(b,freq){const s=b.lines.filter(l=>!((freq[l.s]||0)>=3&&l.n<=3)&&!(l.above&&/^[a-z]/.test(l.s))).map(l=>l.s).join(" ").replace(/\s+/g," ").trim();
   const n=(b.num?b.num+". ":"")+s;return n.length>70?n.slice(0,68).replace(/\s\S*$/,"")+"…":n}
 function renderPanel(focusName){histBtns();const T=D.T,f=T.fields.find(x=>x.id===D.sel),el=$("#dPanel");if(!el)return;
-  const hint=D.tool==="word"?t("Tekan perkataan pada borang (cth. Normal) untuk jadikan pilihan. Perkataan seterusnya ditambah pada medan yang sedang dipilih."):D.tool==="box"?t("Seret untuk lukis petak. Dua jari untuk gerak dan zum."):t("Pilih medan, atau guna alat Petak untuk lukis kotak baru.");
+  const hint=D.tool==="word"?t("Tekan perkataan pada borang (cth. Normal) untuk jadikan pilihan. Perkataan seterusnya ditambah pada medan yang sedang dipilih."):D.tool==="sign"?t("Seret di tempat tandatangan patut diletak."):D.tool==="box"?t("Seret untuk lukis petak. Dua jari untuk gerak dan zum."):t("Pilih medan, atau guna alat Petak untuk lukis kotak baru.");
   const list=T.fields.filter(x=>x.page===D.pi).sort(fieldOrder);
   const nm=[...new Set(T.fields.map(x=>x.name))];
   let h=`${D.tool==="circ"?markPanel():`<p class="note" style="margin:0 0 10px">${hint}</p>`}`;
@@ -591,10 +614,11 @@ function renderPanel(focusName){histBtns();const T=D.T,f=T.fields.find(x=>x.id==
      ${f.col==null&&f.type!=="sig"?`<label style="grid-column:1/-1;display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-fp="shared"${f.shared?" checked":""}>${t("Kongsi dengan semua report")}</label>`:""}
      ${f.type!=="choice"&&f.type!=="sig"?`<label>${t("Saiz tulisan (pt)")}<input data-fp="cap" inputmode="decimal" value="${f.cap||""}" placeholder="${t("Auto")} ${autoCap(Object.assign({},f,{cap:0})).toFixed(1)}"></label>`:""}
      ${f.type!=="choice"&&f.type!=="check"?`<label>${t("Jajaran")}<select data-fp="align">${opt([["left","Kiri"],["center","Tengah"],["right","Kanan"]],f.align||"left")}</select></label>`:""}
-     ${f.type==="date"?`<label>${t("Format tarikh")}<select data-fp="fmt">${DFMT.map(([v,l])=>`<option value="${v}"${(f.fmt||"d/m/yyyy")===v?" selected":""}>${l}</option>`).join("")}</select></label>`:""}
+     ${f.type==="date"&&T.fields.some(x=>x.type==="sig"&&(x.col!=null)===(f.col!=null))?`<label style="grid-column:1/-1">${t("Tarikh diambil dari")}<select data-fp="src"><option value="">${t("Diisi sendiri")}</option>${[...new Set(T.fields.filter(x=>x.type==="sig"&&(x.col!=null)===(f.col!=null)).map(x=>x.name))].map(n=>`<option value="${esc(n)}"${f.src===n?" selected":""}>${t("Tandatangan")}: ${esc(n)}</option>`).join("")}</select></label>`:""}
+     ${f.type==="date"||f.type==="sig"&&f.dt?`<label>${t("Format tarikh")}<select data-fp="fmt">${DFMT.map(([v,l])=>`<option value="${v}"${(f.fmt||"d/m/yyyy")===v?" selected":""}>${l}</option>`).join("")}</select></label>`:""}
      ${f.type==="time"?`<label>${t("Format masa")}<select data-fp="fmt">${TFMT.map(([v,l])=>`<option value="${v}"${(f.fmt||"HH:mm")===v?" selected":""}>${l}</option>`).join("")}</select></label>`:""}
      ${f.type==="multi"?`<label>${t("Jarak baris (pt)")}<input data-fp="lh" inputmode="decimal" value="${f.lh||""}" placeholder="${t("Auto")}"></label>`:""}
-     ${f.type==="sig"?`<label>${t("Siapa tandatangan")}<select data-fp="who">${opt([["me","Saya (tandatangan tersimpan)"],["rep","Isi setiap report"]],f.who||"rep")}</select></label>`:""}
+     ${f.type==="sig"?`<label>${t("Siapa tandatangan")}<select data-fp="who">${opt([["me","Saya (tandatangan tersimpan)"],["rep","Isi setiap report"]],f.who||"rep")}</select></label><label>${t("Cetak tarikh tandatangan")}<select data-fp="dt">${opt([["","Tidak"],["below","Di bawah tandatangan"],["right","Di kanan tandatangan"]],f.dt||"")}</select></label>`:""}
      ${f.type!=="choice"?`<label>${t("Warna dakwat")}<select data-fp="ink">${opt([["","Biru"],["black","Hitam"]],f.ink||"")}</select></label>`:""}
      ${f.type==="choice"?`<label style="grid-column:1/-1">${t("Nilai lalai")}<select data-fp="def"><option value="">${t("Tiada")}</option>${f.opts.map(o=>`<option${f.def===o.v?" selected":""}>${esc(o.v)}</option>`).join("")}</select></label>`
       :f.type==="check"?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-fp="def"${f.def?" checked":""}>${t("Nilai lalai")} ✓</label>`
@@ -651,17 +675,22 @@ function inputFor(T,f,v,attr){const a=`${attr} value="${esc(v??"")}"`;
   if(f.type==="check")return`<input type="checkbox" ${attr}${v?" checked":""}>`;
   if(f.type==="choice")return`<div class="seg" ${attr}><button type="button" data-cv="" aria-pressed="${!v}">${f.opts.some(o=>isDash(o.v))?t("Kosong"):"–"}</button>${f.opts.map(o=>`<button type="button" data-cv="${esc(o.v)}" aria-pressed="${v===o.v}">${esc(o.v)}</button>`).join("")}</div>`;
   return`<input ${a}>`}
-function sigHtml(T,R,f,key){if(f.who==="me")return CFG.mysig?`<canvas class="sigthumb" data-sigc="me" width="420" height="120"></canvas>`:`<p class="note">${t("Tandatangan saya belum disimpan (tab Tulisan).")}</p>`;
-  const s=R.sig[key];return s?`<div class="row"><canvas class="sigthumb" data-sigc="${esc(key)}" width="420" height="120"></canvas><button class="btn sm" data-sign="${esc(key)}">${t("Tandatangan semula")}</button><button class="btn sm dan" data-unsign="${esc(key)}">${t("Buang")}</button></div>`
+const sameSig=(a,b)=>a.img?a.img===b.img:!!a.sig&&JSON.stringify(a.sig)===JSON.stringify(b.sig);
+const libSigs=()=>[...(CFG.mysig?[{...CFG.mysig,id:"me",name:t("Tandatangan saya")}]:[]),...CFG.sigs];
+function keepSig(g,name){const{at,...x}=g;CFG.sigs.push({...clone(x),id:uid(),name:name||t("Tandatangan")+" "+(CFG.sigs.length+1)});return saveCfg()}
+function sigHtml(T,R,f,key){const s=sigOf(R,f,key),printed=f.dt||T.fields.some(x=>linkedSig(T,x)===f||x.type==="date"&&x.src===f.name&&(x.col!=null)===(f.col!=null));
+  const date=s?`<label style="margin-top:8px;max-width:220px">${t("Tarikh tandatangan")}<input type="date" data-sd="${esc(key)}" value="${esc(sigDate(R,f,key))}"></label>${printed?"":`<p class="note">${t("Tarikh ini belum dicetak pada borang. Dalam Reka, pilih medan tandatangan ini dan tetapkan Cetak tarikh tandatangan.")}</p>`}`:"";
+  if(f.who==="me")return s?`<canvas class="sigthumb" data-sigc="me" width="420" height="120"></canvas>${date}`:`<div class="row"><p class="note" style="margin:0">${t("Tandatangan saya belum disimpan (tab Tulisan).")}</p><button class="btn sm" data-go="pen">${t("Tulisan")}</button></div>`;
+  return s?`<div class="row"><canvas class="sigthumb" data-sigc="r:${esc(key)}" width="420" height="120"></canvas><button class="btn sm" data-sign="${esc(key)}">${t("Tandatangan semula")}</button>${libSigs().some(x=>sameSig(x,s))?"":`<button class="btn sm" data-keep="${esc(key)}">${t("Simpan untuk diguna lagi")}</button>`}<button class="btn sm dan" data-unsign="${esc(key)}">${t("Buang")}</button></div>${date}`
     :`<button class="btn sm pri" data-sign="${esc(key)}">${t("Tandatangan di sini")}</button>`}
-function drawSigThumbs(R){document.querySelectorAll("[data-sigc]").forEach(cv=>{const k=cv.dataset.sigc,s=k==="me"?CFG.mysig:R&&R.sig[k];const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);if(!s)return;
+function drawSigThumbs(R){document.querySelectorAll("[data-sigc]").forEach(cv=>{const k=cv.dataset.sigc,s=k==="me"?CFG.mysig:k.startsWith("s:")?CFG.sigs.find(g=>g.id===k.slice(2)):R&&R.sig[k.slice(2)];const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);if(!s)return;
   if(s.img){const im=getImg(s.img,()=>drawSigThumbs(R));if(im&&im.naturalWidth){const sc=Math.min(400/s.iw,100/s.ih);x.drawImage(im,10,10+(100-s.ih*sc)/2,s.iw*sc,s.ih*sc)}return}
   x.strokeStyle="#111";x.lineWidth=2.4;x.lineCap="round";x.lineJoin="round";fitStrokes(s.sig,[10,10,410,110]).forEach(st=>{x.beginPath();st.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()})})}
 /* colour index: a printed "-" is neutral, the rest count from 0 */
 const optIx=(f,v)=>{const i=f.opts.findIndex(o=>o.v===v);return i<0?"":isDash(v)?"d":f.opts.slice(0,i).filter(o=>!isDash(o.v)).length};
 const SLAB=(f,v)=>{if(v==null||v==="")return f.opts.some(o=>isDash(o.v))?"":"–";const i=f.opts.findIndex(o=>o.v===v);return i<0?"–":String(v).slice(0,8)};
 function renderRep(m){const R=repById(VIEW.rid),T=R&&tplById(R.tid);if(!T)return go({v:"home"},false);setHead(R.title||T.name,true,histHtml());histOpen();histBtns();
-  const hd=names(T,false),un=names(T,true),uText=un.filter(f=>f.type!=="choice"&&f.type!=="sig"),uChoice=un.filter(f=>f.type==="choice"),uSig=un.filter(f=>f.type==="sig");
+  const own=f=>!linkedSig(T,f),hd=names(T,false).filter(own),un=names(T,true).filter(own),uText=un.filter(f=>f.type!=="choice"&&f.type!=="sig"),uChoice=un.filter(f=>f.type==="choice"),uSig=un.filter(f=>f.type==="sig");
   const hField=f=>{if(f.type==="sig")return`<div style="grid-column:1/-1"><p class="legend" style="margin:0 0 4px">${esc(f.name)}</p>${sigHtml(T,R,f,f.name)}</div>`;
     const v=f.shared?T.shared[f.name]:R.h[f.name];const lab=`${esc(f.name)}${f.shared?` <span class="legend">· ${t("Kongsi dengan semua report")}</span>`:""}`;
     if(f.type==="choice")return`<div style="grid-column:1/-1"><p class="legend" style="margin:0 0 4px">${lab}</p>${inputFor(T,f,v,`data-h="${esc(f.name)}"`)}</div>`;
@@ -687,12 +716,14 @@ async function renderPv(){const pv=$("#pv");if(!pv||VIEW.v!=="rep")return;const 
   while(pv.children.length>list.length)pv.lastChild.remove();const dpr=window.devicePixelRatio||1;
   for(const[i,it]of list.entries()){const P=T.pages[it.pi];let cv=pv.children[i];if(!cv){cv=document.createElement("canvas");pv.appendChild(cv)}const SC=Math.min(3,Math.max(1.5,(pv.clientWidth||600)*dpr/P.w));
     const W=Math.round(P.w*SC),H=Math.round(P.h*SC);if(cv.width!==W){cv.width=W;cv.height=H}const x=cv.getContext("2d");x.setTransform(SC,0,0,SC,0,0);x.fillStyle="#fff";x.fillRect(0,0,P.w,P.h);
-    const bg=await bgImg(T,it.pi);if(bg)x.drawImage(bg,0,0,P.w,P.h);paintOps(x,pageOps(T,R,it.pi,it.s));cv.setAttribute("aria-label",`${t("Muka")} ${it.pi+1}`)}}
+    const bg=await bgImg(T,it.pi);if(bg)x.drawImage(bg,0,0,P.w,P.h);const po=pageOps(T,R,it.pi,it.s);po.forEach(o=>{if(o.img){const im=getImg(o.img);if(!im.complete&&!im._pv){im._pv=1;im.addEventListener("load",()=>schedulePv(0),{once:true})}}});paintOps(x,po);cv.setAttribute("aria-label",`${t("Muka")} ${it.pi+1}`)}}
 
 /* ---------- signature pad ---------- */
 let padDone=null,strokes=[],cur=null,upSig=null;
-function openPad(title,col,cb){padDone=cb;strokes=[];upSig=null;openDlg(`<h2>${esc(title)}</h2><p class="legend" style="margin:6px 0 0">${t("Tandatangan dalam kotak")}</p><canvas id="pad"></canvas>
+function openPad(title,col,cb,o={}){padDone=cb;strokes=[];upSig=null;const lib=o.lib?libSigs():[];openDlg(`<h2>${esc(title)}</h2>${o.lib?`<label style="max-width:220px">${t("Tarikh tandatangan")}<input type="date" id="padDate" value="${esc(o.date||"")}"></label>`:""}
+  ${lib.length?`<p class="legend" style="margin:12px 0 4px">${t("Guna tandatangan tersimpan")}</p><div class="sgl">${lib.map(g=>`<button type="button" data-ps="${esc(g.id)}"><canvas class="sigthumb" data-sigc="${g.id==="me"?"me":"s:"+esc(g.id)}" width="420" height="120"></canvas><span>${esc(g.name)}</span></button>`).join("")}</div>`:""}<p class="legend" style="margin:12px 0 0">${t(lib.length?"Atau tandatangan dalam kotak":"Tandatangan dalam kotak")}</p><canvas id="pad"></canvas>
   <div class="row" style="margin-top:8px"><label class="btn sm" style="color:inherit;display:inline-flex;align-items:center">${t("Atau upload gambar tandatangan")}<input type="file" accept="image/*" id="padUp" hidden></label><span class="note" id="padSt" style="margin:0"></span></div>
+  ${o.lib||o.named?`<div class="row" style="margin-top:10px">${o.lib?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="padKeep">${t("Simpan untuk diguna lagi")}</label>`:""}<label id="padNmL"${o.lib?" hidden":""} style="flex:1;min-width:160px">${t("Nama")}<input id="padNm" value="" autocomplete="off"></label></div>`:""}
   <div class="row" style="margin-top:12px"><button class="btn pri" id="padOk">${t("Sahkan")}</button><button class="btn" id="padClr">${t("Padam semula")}</button><button class="btn" data-close>${t("Batal")}</button></div>`);
   const pad=$("#pad"),px=pad.getContext("2d");const size=()=>{const r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;px.setTransform(d,0,0,d,0,0);redraw()};
   const redraw=()=>{const r=pad.getBoundingClientRect();px.clearRect(0,0,r.width,r.height);px.strokeStyle="#ccd";px.lineWidth=1;px.beginPath();px.moveTo(16,r.height-40);px.lineTo(r.width-16,r.height-40);px.stroke();
@@ -702,10 +733,12 @@ function openPad(title,col,cb){padDone=cb;strokes=[];upSig=null;openDlg(`<h2>${e
   pad.onpointerdown=e=>{upSig=null;pad.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);redraw()};
   pad.onpointermove=e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>1.2){cur.push(p);redraw()}};
   pad.onpointerup=pad.onpointercancel=()=>{if(cur&&cur.length===1)cur.push([cur[0][0]+.5,cur[0][1]+.5]);cur=null;redraw()};
+  drawSigThumbs(null);const dt=()=>$("#padDate")?$("#padDate").value:"";if($("#padKeep"))$("#padKeep").onchange=e=>{$("#padNmL").hidden=!e.target.checked;if(e.target.checked)$("#padNm").focus()};
+  document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{const g=lib.find(x=>x.id===b.dataset.ps),{id,name,...x}=g,date=dt();closeDlg();padDone&&padDone({...clone(x),at:new Date().toISOString()},date)});
   $("#padClr").onclick=()=>{strokes=[];upSig=null;redraw()};
   $("#padUp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{upSig=await processSigImage(f,col);strokes=[];redraw()}catch(err){$("#padSt").textContent=t("Gagal: ")+err.message}};
   $("#padOk").onclick=()=>{const n=strokes.reduce((a,s)=>a+s.length,0);if(!upSig&&n<12){$("#padSt").textContent=t("Sila tandatangan dalam kotak.");return}
-    const r=pad.getBoundingClientRect();const s=upSig?{...upSig,at:new Date().toISOString()}:{sig:clone(strokes),w:r.width,h:r.height,at:new Date().toISOString()};closeDlg();padDone&&padDone(s)};
+    const r=pad.getBoundingClientRect();const s=upSig?{...upSig,at:new Date().toISOString()}:{sig:clone(strokes),w:r.width,h:r.height,at:new Date().toISOString()};const date=dt(),nm=$("#padNm")?$("#padNm").value.trim():"";if($("#padKeep")&&$("#padKeep").checked)keepSig(s,nm);closeDlg();padDone&&padDone(s,date,nm)};
   requestAnimationFrame(size)}
 
 /* ---------- dialogs & export ---------- */
@@ -730,6 +763,9 @@ function exportDialog(T){const reps=REP.filter(r=>r.tid===T.id);openDlg(`<h2>${t
 function renderPen(m){setHead(t("Tulisan"),true);
   m.innerHTML=`<div class="card"><h2>${t("Bahasa")}<div class="seg" id="lang"><button data-val="en" aria-pressed="${LANG==="en"}">EN</button><button data-val="ms" aria-pressed="${LANG==="ms"}">BM</button></div></h2></div>
   <div class="card"><h2>${t("Tandatangan saya")}</h2><div class="row">${CFG.mysig?`<canvas class="sigthumb" data-sigc="me" width="420" height="120"></canvas>`:""}<button class="btn sm pri" id="bMySig">${t(CFG.mysig?"Tandatangan semula":"Tandatangan di sini")}</button>${CFG.mysig?`<button class="btn sm dan" id="bMySigDel">${t("Buang")}</button>`:""}</div></div>
+  <div class="card"><h2>${t("Tandatangan tersimpan")}</h2><p class="note" style="margin:0 0 8px">${t("Simpan sekali di sini, kemudian pilih dalam mana-mana report.")}</p>
+   ${CFG.sigs.map(g=>`<div class="row" style="margin-bottom:10px"><canvas class="sigthumb" data-sigc="s:${esc(g.id)}" width="420" height="120"></canvas><input data-sn="${esc(g.id)}" aria-label="${t("Nama")}" value="${esc(g.name)}" style="flex:1;min-width:140px"><button class="btn sm" data-sre="${esc(g.id)}">${t("Tandatangan semula")}</button><button class="btn sm dan" data-sdel="${esc(g.id)}">${t("Buang")}</button></div>`).join("")}
+   <button class="btn sm pri" id="bAddSig">${t("+ Tambah tandatangan")}</button></div>
   <div class="card"><h2>${t("Uji tulisan")}</h2><label>${t("Taip apa-apa")}<input id="testTx" value="E-RMU-A2-01  11.02k  75.29  1/12/2026"></label><canvas id="testCv" width="1600" height="240"></canvas>
    <div class="grid" style="margin-top:10px"><label>${t("Saiz tulisan")} <output id="oS"></output><input type="range" id="rS" min="0.7" max="1.4" step="0.05" value="${CFG.size}"></label>
    <label>${t("Kesan tulisan tangan")} <output id="oM"></output><input type="range" id="rM" min="0" max="2" step="0.1" value="${CFG.mess}"></label>
@@ -743,6 +779,10 @@ function renderPen(m){setHead(t("Tulisan"),true);
   $("#lang").onclick=e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.val)};
   $("#bMySig").onclick=()=>openPad(t("Tandatangan saya"),PEN,s=>{CFG.mysig=s;saveCfg();render()});
   if($("#bMySigDel"))$("#bMySigDel").onclick=e=>{if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent=t("Tekan lagi");return}CFG.mysig=null;saveCfg();render()};
+  $("#bAddSig").onclick=()=>openPad(t("Tambah tandatangan"),BLACK,(g,_,nm)=>{keepSig(g,nm);render()},{named:true});
+  m.querySelectorAll("[data-sn]").forEach(i=>i.oninput=()=>{const g=CFG.sigs.find(x=>x.id===i.dataset.sn);if(g){g.name=i.value;saveCfg()}});
+  m.querySelectorAll("[data-sre]").forEach(b=>b.onclick=()=>{const g=CFG.sigs.find(x=>x.id===b.dataset.sre);openPad(g.name||t("Tandatangan"),BLACK,n=>{const{at,...x}=n;CFG.sigs=CFG.sigs.map(y=>y.id===g.id?{...x,id:g.id,name:g.name}:y);saveCfg();render()})});
+  m.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=()=>{if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent=t("Tekan lagi");return}CFG.sigs=CFG.sigs.filter(x=>x.id!==b.dataset.sdel);saveCfg();render()});
   drawSigThumbs(null)}
 
 /* ---------- events ---------- */
@@ -799,16 +839,17 @@ document.addEventListener("click",async e=>{const el=e.target.closest("button,[d
       const modes=same?["first","clr"]:["first","clr","def"],k=R.id+"|"+i,m=UCM[k]||0,md=modes[m%modes.length];UCM[k]=m+1;/* kept outside the button: render() rebuilds it */
       names(T,true).filter(f=>f.type==="choice").forEach(f=>u[f.name]=md==="first"?(f.opts[0]||{}).v||"":md==="clr"?"":defVal(f));toast(`${t("Unit ")}${i+1}: ${t(md==="first"?"Semua pilihan pertama":md==="clr"?"Kosongkan":"Ikut lalai")}`);saveR(R);return render()}
     if(el.id==="bAddU"){R.units.push(newUnit(T));saveR(R);return render()}
-    if(d.udel!==undefined){if(d.sure!=="1"){d.sure="1";el.textContent=t("Tekan lagi");return}R.units.splice(+d.udel,1);UCM={};const ns={};for(const k in R.sig){const m=k.match(/^(.*)#(\d+)$/);if(!m)ns[k]=R.sig[k];else{const i=+m[2];if(i<+d.udel)ns[k]=R.sig[k];else if(i>+d.udel)ns[m[1]+"#"+(i-1)]=R.sig[k]}}R.sig=ns;saveR(R);return render()}
-    if(d.sign){return openPad(d.sign.replace(/#(\d+)$/,(_,i)=>" · "+t("Unit ")+(+i+1)),BLACK,s=>{R.sig[d.sign]=s;saveR(R);render()})}
-    if(d.unsign){if(d.sure!=="1"){d.sure="1";el.textContent=t("Tekan lagi");return}delete R.sig[d.unsign];saveR(R);return render()}
+    if(d.udel!==undefined){if(d.sure!=="1"){d.sure="1";el.textContent=t("Tekan lagi");return}R.units.splice(+d.udel,1);UCM={};const re=o=>{const ns={};for(const k in o||{}){const m=k.match(/^(.*)#(\d+)$/);if(!m)ns[k]=o[k];else{const i=+m[2];if(i<+d.udel)ns[k]=o[k];else if(i>+d.udel)ns[m[1]+"#"+(i-1)]=o[k]}}return ns};R.sig=re(R.sig);R.sd=re(R.sd);saveR(R);return render()}
+    if(d.sign){return openPad(d.sign.replace(/#(\d+)$/,(_,i)=>" · "+t("Unit ")+(+i+1)),BLACK,(s,date)=>{R.sig[d.sign]=s;(R.sd=R.sd||{})[d.sign]=date;saveR(R);render()},{lib:true,date:R.sig[d.sign]&&R.sd&&R.sd[d.sign]||isoDay()})}
+    if(d.keep!==undefined){keepSig(R.sig[d.keep],d.keep.replace(/#\d+$/,""));toast(t("Tandatangan disimpan."));return render()}
+    if(d.unsign){if(d.sure!=="1"){d.sure="1";el.textContent=t("Tekan lagi");return}delete R.sig[d.unsign];if(R.sd)delete R.sd[d.unsign];saveR(R);return render()}
     if(el.id==="bDone"){R.done=!R.done;saveR(R);return render()}
     if(el.id==="bSeed"){CFG.seed=Math.floor(Math.random()*1e6);saveCfg();return schedulePv(0)}
     if(el.id==="bPdf"){const st=$("#rSt");st.textContent=t("Menjana PDF…");try{st.textContent=await saveFile(safeName(R.title||T.name)+".pdf",await buildPdf(T,[R]))}catch(err){st.textContent=t("Gagal: ")+err.message;console.error(err)}return}
-    if(el.id==="bDupR"){const C=clone(R);C.id=uid();C.title=(R.title||"")+" (2)";C.done=false;C.sig={};C.created=Date.now();REP.push(C);await saveR(C);return go({v:"rep",rid:C.id})}
+    if(el.id==="bDupR"){const C=clone(R);C.id=uid();C.title=(R.title||"")+" (2)";C.done=false;C.sig={};C.sd={};C.created=Date.now();REP.push(C);await saveR(C);return go({v:"rep",rid:C.id})}
     if(el.id==="bDelR"){if(d.sure!=="1"){d.sure="1";el.textContent=t("Tekan lagi");return}await db.del("rep:"+R.id);REP=REP.filter(x=>x!==R);return history.back()}}});
 document.addEventListener("input",e=>{const el=e.target,d=el.dataset;const u=el.closest("[data-u]");
-  HTAG=el.type==="checkbox"?null:"in:"+[el.id,d.fp,d.opt,d.h,d.uf,u&&u.dataset.u,VIEW.v==="design"&&D?D.sel:""].join("|");try{onInput(e,el,d)}finally{HTAG=null}});
+  HTAG=el.type==="checkbox"?null:"in:"+[el.id,d.fp,d.opt,d.h,d.uf,d.sd,u&&u.dataset.u,VIEW.v==="design"&&D?D.sel:""].join("|");try{onInput(e,el,d)}finally{HTAG=null}});
 function onInput(e,el,d){
   if(VIEW.v==="design"&&D){const T=D.T,f=T.fields.find(x=>x.id===D.sel);
     if(el.id==="tName"){T.name=el.value;$("#hTitle").textContent=el.value;return saveTsoon(T)}
@@ -816,23 +857,24 @@ function onInput(e,el,d){
     if(!f)return;
     if(el.id==="oGap"){const v=parseFloat(el.value);if(isFinite(v)&&f.type==="choice"){setGap(f,v);saveTsoon(T);drawD()}return}
     if(d.opt!==undefined){const o=f.opts[+d.opt],old=o.v;o.v=el.value;if(f.def===old)f.def=el.value;saveTsoon(T);return drawD()}
-    if(d.fp==="name"){const old=f.name;f.name=el.value;saveTsoon(T);drawD();const li=document.querySelector(`[data-fsel="${f.id}"] span:nth-child(2)`);if(li)li.textContent=el.value;return}
+    if(d.fp==="name"){const old=f.name;f.name=el.value;if(f.type==="sig"&&!T.fields.some(x=>x.type==="sig"&&x.name===old))T.fields.forEach(x=>{if(x.src===old)x.src=el.value});saveTsoon(T);drawD();const li=document.querySelector(`[data-fsel="${f.id}"] span:nth-child(2)`);if(li)li.textContent=el.value;return}
     if(d.fp==="cap"||d.fp==="lh"){const v=parseFloat(el.value);f[d.fp]=isFinite(v)&&v>0?v:0;saveTsoon(T);return drawD()}
     if(d.fp==="def"&&el.type!=="checkbox"){f.def=el.value;return saveTsoon(T)}}
   if(VIEW.v==="rep"){const R=repById(VIEW.rid),T=tplById(R.tid);
     if(el.id==="rTitle"){R.title=el.value;$("#hTitle").textContent=el.value||T.name;return saveRsoon(R)}
     const val=el.type==="checkbox"?el.checked:el.value;
     if(d.h!=null){const f=names(T,false).find(x=>x.name===d.h);if(f.shared){T.shared[f.name]=val;saveTsoon(T)}else R.h[f.name]=val;saveRsoon(R);return schedulePv()}
+    if(d.sd!=null){(R.sd=R.sd||{})[d.sd]=el.value;saveRsoon(R);return schedulePv()}
     if(d.uf!=null){const i=+el.closest("[data-u]").dataset.u;R.units[i][d.uf]=val;saveRsoon(R);return schedulePv()}}}
 document.addEventListener("change",e=>{const el=e.target,d=el.dataset;if(VIEW.v!=="design"||!D)return;const T=D.T,f=T.fields.find(x=>x.id===D.sel);
   if(el.id==="mRaw")return;
   if(el.id==="mDef"||el.id==="mCol"){const M=MK();if(el.id==="mDef")M.def=el.value;else M.col=el.value==="h"?null:+el.value;return saveT(T)}
   if(!f)return;
-  if(d.fp==="type"){const nt=el.value;if(nt==="choice"&&f.type!=="choice"){f.opts=[{v:"✓",box:f.box}]}else if(nt!=="choice"&&f.type==="choice"){f.box=bx(f);delete f.opts;delete f.how}f.type=nt;f.def=nt==="check"?false:"";if(nt==="sig")f.who=f.who||"rep"}
+  if(d.fp==="type"){const nt=el.value;if(nt==="choice"&&f.type!=="choice"){f.opts=[{v:"✓",box:f.box}]}else if(nt!=="choice"&&f.type==="choice"){f.box=bx(f);delete f.opts;delete f.how}f.type=nt;f.def=nt==="check"?false:"";delete f.dt;delete f.src;if(nt==="sig")f.who=f.who||"rep"}
   else if(d.fp==="scope"){f.col=el.value==="h"?null:+el.value;if(f.col!=null)f.shared=false}
   else if(d.fp==="shared")f.shared=el.checked;
   else if(d.fp==="def"&&el.type==="checkbox")f.def=el.checked;
-  else if(["align","fmt","who","ink","def"].includes(d.fp))f[d.fp]=el.value;else return;
+  else if(["align","fmt","who","ink","def","dt","src"].includes(d.fp)){f[d.fp]=el.value;if((d.fp==="src"||d.fp==="dt")&&!el.value)delete f[d.fp]}else return;
   saveT(T);drawD();renderPanel()});
 window.addEventListener("resize",()=>{if(VIEW.v==="design"&&D)drawD()});
 /* laptop: Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo; inside a text box the browser's own undo is kept */
