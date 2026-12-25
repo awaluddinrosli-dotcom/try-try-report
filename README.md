@@ -4,7 +4,7 @@
 
 An app for filling in any form in your own handwriting. Upload the blank form once, mark the places to fill in, then fill in reports on your phone or laptop and download them as PDF.
 
-This guide is for version **v3**. The app opens in English. Tap **BM** at the top of the home screen to switch to Malay, and **EN** to switch back.
+This guide is for version **v4**. The app opens in English. Tap **BM** at the top of the home screen to switch to Malay, and **EN** to switch back.
 
 ## Contents
 
@@ -14,7 +14,7 @@ This guide is for version **v3**. The app opens in English. Tap **BM** at the to
 4. [Make a template](#4-make-a-template)
 5. [Design: mark where to write](#5-design-mark-where-to-write)
 6. [Field settings](#6-field-settings)
-7. [Circle choices](#7-circle-choices-normalabnormal-yesno)
+7. [Option sets: circle or tick](#7-option-sets-circle-or-tick)
 8. [Forms with several columns or units](#8-forms-with-several-columns-or-units)
 9. [Fill in a report](#9-fill-in-a-report)
 10. [Signatures](#10-signatures)
@@ -58,7 +58,7 @@ After it has been opened once with internet, the app works **offline**.
 
 ### Update the app
 
-1. Replace the changed files in the GitHub repository. Every release needs a new version number in `sw.js` (for example `isireport-v3` becomes `isireport-v4`).
+1. Replace the changed files in the GitHub repository. Every release needs a new version number in `sw.js` (for example `isireport-v4` becomes `isireport-v5`).
 2. Wait a minute or two, then open the app with internet.
 3. Close the app and open it again. The new version appears.
 
@@ -100,9 +100,9 @@ Open a template, then tap **Design** at the top right. Every change is saved aut
 |---|---|
 | **Select** | Tap a field to select it. Drag to move it. Drag the bottom-right corner to resize it. Tap an empty area to deselect. |
 | **Box** | Drag over a blank space to make a new field. It starts as a Text field. |
-| **Word** | Tap a printed word to make it a circle choice. Tap more words to add options to the same field. Needs a PDF with text. |
-| **Circle** | Mark a set of circle choices yourself. See [section 7](#7-circle-choices-normalabnormal-yesno). |
-| **Auto circles…** | Finds and marks all sets of choices automatically. See [section 7](#7-circle-choices-normalabnormal-yesno). |
+| **Word** | Tap a printed word to make it an option. Tap more words to add options to the same field. Needs a PDF with text. |
+| **Circle** | Mark an option set yourself, with circles or ticks. See [section 7](#7-option-sets-circle-or-tick). |
+| **Auto circles…** | Finds and marks all sets of choices automatically. See [section 7](#7-option-sets-circle-or-tick). |
 
 With the **Word** tool, to start a new field after finishing one set, switch to **Select**, tap an empty area, then go back to **Word**.
 
@@ -118,11 +118,23 @@ With the **Word** tool, to start a new field after finishing one set, switch to 
 
 On a phone, use two fingers to pan and zoom. On a laptop, use Ctrl + mouse wheel to zoom.
 
+### Undo and redo
+
+The **↶** (Undo) and **↷** (Redo) buttons are at the top right of the Design screen and of every report.
+
+- **Undo** takes back the last change: moving, resizing, deleting, copying, renaming, or changing a setting. Tap again to go further back, up to 50 steps.
+- **Redo** puts back what you just undid.
+- Text typed without a pause in one box counts as one step.
+- In a report, Undo also takes back **⋯**, a deleted unit and a signature.
+- On a laptop, Ctrl+Z is Undo and Ctrl+Y or Ctrl+Shift+Z is Redo.
+
+The steps are forgotten when you leave the screen. Deleting a whole report or template, and adding a page, cannot be undone.
+
 ### Field panel
 
 The panel on the right (laptop) or below the form (phone) shows the selected field's settings and a list of the fields on that page. Tap a name in the list to jump to it.
 
-- **Move ↑ ↓ ← →** and **Width/Height − +** make small adjustments (0.5 pt per tap; circles change size by 1 pt).
+- **Move ↑ ↓ ← →** and **Width/Height − +** make small adjustments (0.5 pt per tap; options change size by 1 pt).
 - **Duplicate** makes a copy below the original. Give the copy a new name.
 - **Copy to columns…** copies the field to the next columns. See [section 8](#8-forms-with-several-columns-or-units).
 - **Delete field** needs two taps.
@@ -134,7 +146,9 @@ The panel on the right (laptop) or below the form (phone) shows the selected fie
 |---|---|
 | Arrow keys | Move the field |
 | Shift + arrow keys | Change the width or height |
-| Delete or Backspace | Deletes the field **immediately, without asking** |
+| Delete or Backspace | Deletes the field **immediately, without asking**. Use Undo to get it back. |
+| Ctrl+Z | Undo |
+| Ctrl+Y or Ctrl+Shift+Z | Redo |
 | Esc | Deselect |
 
 ## 6. Field settings
@@ -148,8 +162,8 @@ The panel on the right (laptop) or below the form (phone) shows the selected fie
 | **Date** | Pick from a calendar. Formats: `1/12/2026`, `01/12/2026`, `01/12/26` or `1 Dec 2026` |
 | **Time** | Formats: `15:00` or `3:00pm` |
 | **Long text** | Several lines, such as Remarks. Lines that do not fit in the box are **not written**, so check the Preview. |
-| **Circle choice** | Circles one of the printed options |
-| **Tick ✓** | A tick in a box |
+| **Option set** | Circles or ticks one of the printed options |
+| **Tick ✓** | A single tick, on or off. To tick one of several options, use Option set. |
 | **Signature** | Your own signature or someone else's |
 
 ### Other settings
@@ -167,13 +181,16 @@ The panel on the right (laptop) or below the form (phone) shows the selected fie
 
 > **Important:** settle field names and option names **before** you start filling in reports. If you change them later, the old answers stop showing. Change the name back to see them again.
 
-## 7. Circle choices (Normal/Abnormal, Yes/No)
+## 7. Option sets: circle or tick
+
+An option set is a group of printed choices, such as Normal/Abnormal or Yes/No. Each set can be marked with a **Circle** around the option or with a **Tick ✓**.
 
 ### Method 1: Auto circles
 
 1. Tap **Auto circles…**
 2. Type the option words separated by `/`, for example `Normal / Abnormal`. Use the printed order from left to right.
-3. Choose **This page** or **All pages**, then **Find & create**.
+3. Choose **This page** or **All pages**.
+4. Under **Mark with**, choose **Circle** or **Tick ✓**, then tap **Find & create**.
 
 The app marks every matching row, takes the name from the text on the left, and sorts repeated sets into columns. The first option becomes the default value, unless it is `-`. Check the names before you start filling in.
 
@@ -185,19 +202,40 @@ This works on any form, including scans and photos.
 
 1. Choose the **Circle** tool.
 2. Type the option set, or tap a ready-made one: `-/Yes/No`, `Normal/Abnormal`, `Yes/No/N/A`. `N/A` counts as one option.
-3. Set the **Default value** and **Scope** if needed.
+3. Under **Mark with**, choose **Circle** or **Tick ✓**. Set the **Default value** and **Scope** if needed.
 4. Choose how to mark:
-   - **One drag:** drag from the first option to the last. The app splits it into one circle per option.
-   - **One by one:** drag one circle for each option, in the order shown. Use this when the options are far apart or not on one line. **Cancel this set** starts over.
+   - **One drag:** drag from the first option to the last. The app splits it into one mark per option.
+   - **One by one:** drag one area for each option, in the order shown. For ticks, drag exactly where the tick should go. Use this when the options are far apart or not on one line. **Cancel this set** starts over.
 5. For the next rows, **tap once on the centre of the first option**. The same set is placed there.
 
-### Adjust the circles
+### Swap between circle and tick
 
-Select a circle field, then in the panel:
+This also works on sets that are already in a template, and reports you have filled in keep their answers.
 
-- **◎** picks one circle. Drag it to move it, or pull its bottom-right corner to resize it.
-- **This option** or **All options** decides whether one circle or the whole set changes.
-- **+ Add option** adds a circle, and **Remove** takes one away.
+1. In Design, use **Select** and tap the set.
+2. In the panel, under **Mark with**, tap **Circle** or **Tick ✓**.
+3. To change others at the same time, tap **Use for same options** (every set with the same option names, on all pages) or **Use for all sets**. The number in brackets shows how many sets that covers.
+
+If the form has a printed ☐ next to each option, the tick goes in the ☐. Otherwise it goes on the word. A scan or photo has no text to read, so drag the ticks to the right place yourself. The app remembers the circle and tick positions separately, so you can swap back.
+
+The size of the tick follows the height of its box.
+
+### Adjust the spacing
+
+Select a set, then use **Space between options (pt)**:
+
+- **−** and **+** change the space by 0.5 pt, or type a number. The first option stays where it is and the others move.
+- **Same spacing for same options** gives the same space to every set that has the same option names and the same mark.
+
+This moves only the marks, not the words printed on the form.
+
+### Adjust one option
+
+Select an option set, then in the panel:
+
+- **◎** picks one mark. Drag it to move it, or pull its bottom-right corner to resize it.
+- **This option** or **All options** decides whether one option or the whole set changes.
+- **+ Add option** adds an option, and **Remove** takes one away.
 - You can retype an option's name in the box next to it.
 
 ## 8. Forms with several columns or units
@@ -219,14 +257,14 @@ Open a template and tap **New report**. A new report starts with the default val
 
 - **Report title** becomes the PDF file name, so use something clear such as the location or asset tag.
 - **Units:** tap **+ Add unit** or **Delete unit** (two taps).
-- **Circle choices for each unit** are shown as a table. Tap a cell to move to the next option, then blank, then round again.
+- **Option sets for each unit** are shown as a table. Tap a cell to move to the next option, then blank, then round again.
 - **⋯** above a column sets **every item** for that unit. Each tap moves to the next step:
   1. first tap: all set to the first option, such as Normal
   2. second tap: all cleared
   3. third tap: all set to their default values (skipped when these are the same as the first option)
 
   It replaces choices you have already made, so use it before changing single items. After you change a single item, the next tap starts from step 1 again.
-- **Blank** or **–** means nothing is circled. If the form has a printed `-` option, that is separate and it does get circled.
+- **Blank** or **–** means nothing is marked. If the form has a printed `-` option, that is separate and it does get marked.
 - **Preview** shows every page as it will look in the PDF.
 - **New variation** changes the letter shapes for a different look. It applies to all reports.
 
@@ -322,6 +360,7 @@ A backup file contains your signature. Keep it private, and do not put it in a p
 | Remarks are cut off | Make the box taller, or reduce the **Writing size** or **Line spacing**. |
 | My signature does not appear | Save it in **Handwriting** first, and make sure the field is set to **Me**. |
 | "This is not an Isi Report backup file." | You chose a different file. Open template files with **Import template**, and backups with **Open backup**. |
+| A tick lands in the wrong place | The form's ☐ could not be read. In Design, select the set and drag each tick, then check with **Sample**. |
 | The app is still the old version | Open it with internet, close it, then open it again. Check that the version number in `sw.js` was raised. |
 
 ## 15. Files in the repository
@@ -344,7 +383,7 @@ Put this app in its own folder or repository, separate from other apps.
 
 App untuk isi apa-apa borang guna tulisan tangan sendiri. Upload borang kosong sekali, tandakan tempat yang perlu diisi, kemudian isi report di telefon atau laptop dan muat turun sebagai PDF.
 
-Panduan ini untuk versi **v3**. App dibuka dalam Bahasa Inggeris. Tekan **BM** di atas skrin utama untuk tukar ke Bahasa Melayu, dan **EN** untuk kembali. Nama butang di bawah ikut paparan Bahasa Melayu.
+Panduan ini untuk versi **v4**. App dibuka dalam Bahasa Inggeris. Tekan **BM** di atas skrin utama untuk tukar ke Bahasa Melayu, dan **EN** untuk kembali. Nama butang di bawah ikut paparan Bahasa Melayu.
 
 ## Kandungan
 
@@ -354,7 +393,7 @@ Panduan ini untuk versi **v3**. App dibuka dalam Bahasa Inggeris. Tekan **BM** d
 4. [Buat template](#4-buat-template)
 5. [Reka: tandakan tempat isian](#5-reka-tandakan-tempat-isian)
 6. [Tetapan medan](#6-tetapan-medan)
-7. [Bulatan pilihan](#7-bulatan-pilihan-normalabnormal-yesno)
+7. [Set pilihan: bulatan atau ✓](#7-set-pilihan-bulatan-atau-)
 8. [Borang dengan beberapa lajur atau unit](#8-borang-dengan-beberapa-lajur-atau-unit)
 9. [Isi report](#9-isi-report)
 10. [Tandatangan](#10-tandatangan)
@@ -398,7 +437,7 @@ Selepas dibuka sekali dengan internet, app berfungsi **tanpa internet**.
 
 ### Kemas kini app
 
-1. Ganti fail baru dalam repository GitHub. Setiap versi baru perlu nombor versi baru dalam `sw.js` (contoh `isireport-v3` jadi `isireport-v4`).
+1. Ganti fail baru dalam repository GitHub. Setiap versi baru perlu nombor versi baru dalam `sw.js` (contoh `isireport-v4` jadi `isireport-v5`).
 2. Tunggu seminit dua, kemudian buka app dengan internet.
 3. Tutup app dan buka sekali lagi. Versi baru akan dipaparkan.
 
@@ -440,9 +479,9 @@ Buka template, kemudian tekan **Reka** di atas kanan. Setiap perubahan disimpan 
 |---|---|
 | **Pilih** | Tekan medan untuk memilihnya. Seret untuk gerakkan. Seret penjuru kanan bawah untuk ubah saiz. Tekan ruang kosong untuk lepaskan pilihan. |
 | **Petak** | Seret atas ruang kosong untuk buat medan baru. Medan bermula sebagai jenis Teks. |
-| **Perkataan** | Tekan satu perkataan bercetak untuk jadikannya pilihan bulat. Tekan perkataan lain untuk tambah pilihan pada medan yang sama. Perlu PDF yang ada teks. |
-| **Bulatan** | Tandakan sendiri set pilihan bulat. Lihat [bahagian 7](#7-bulatan-pilihan-normalabnormal-yesno). |
-| **Auto bulatan…** | Cari dan tandakan semua set pilihan secara automatik. Lihat [bahagian 7](#7-bulatan-pilihan-normalabnormal-yesno). |
+| **Perkataan** | Tekan satu perkataan bercetak untuk jadikannya pilihan. Tekan perkataan lain untuk tambah pilihan pada medan yang sama. Perlu PDF yang ada teks. |
+| **Bulatan** | Tandakan sendiri set pilihan, dengan bulatan atau ✓. Lihat [bahagian 7](#7-set-pilihan-bulatan-atau-). |
+| **Auto bulatan…** | Cari dan tandakan semua set pilihan secara automatik. Lihat [bahagian 7](#7-set-pilihan-bulatan-atau-). |
 
 Dengan alat **Perkataan**, untuk mula medan yang baru selepas satu set siap, tukar ke **Pilih**, tekan ruang kosong, kemudian kembali ke **Perkataan**.
 
@@ -458,11 +497,23 @@ Dengan alat **Perkataan**, untuk mula medan yang baru selepas satu set siap, tuk
 
 Di telefon, guna dua jari untuk gerak dan zum. Di laptop, guna Ctrl + roda tetikus untuk zum.
 
+### Undur dan buat semula
+
+Butang **↶** (Undur) dan **↷** (Buat semula) ada di atas kanan skrin Reka dan setiap report.
+
+- **Undur** membatalkan perubahan terakhir: gerak, ubah saiz, padam, salin, tukar nama atau tukar tetapan. Tekan lagi untuk undur lebih jauh, sehingga 50 langkah.
+- **Buat semula** mengembalikan apa yang baru diundur.
+- Teks yang ditaip tanpa henti dalam satu kotak dikira satu langkah.
+- Dalam report, Undur juga membatalkan **⋯**, unit yang dipadam dan tandatangan.
+- Di laptop, Ctrl+Z untuk Undur, dan Ctrl+Y atau Ctrl+Shift+Z untuk Buat semula.
+
+Langkah-langkah ini hilang apabila skrin itu ditinggalkan. Memadam seluruh report atau template, dan menambah muka, tidak boleh diundur.
+
 ### Panel medan
 
 Panel di kanan (laptop) atau di bawah borang (telefon) memaparkan tetapan medan yang dipilih dan senarai medan muka itu. Tekan nama dalam senarai untuk terus ke medan tersebut.
 
-- **Gerak ↑ ↓ ← →** dan **Lebar/Tinggi − +** untuk laraskan sedikit demi sedikit (0.5 pt setiap tekan; saiz bulatan berubah 1 pt).
+- **Gerak ↑ ↓ ← →** dan **Lebar/Tinggi − +** untuk laraskan sedikit demi sedikit (0.5 pt setiap tekan; saiz pilihan berubah 1 pt).
 - **Duplikat** buat salinan di bawah medan asal. Beri nama baru pada salinan.
 - **Salin ke lajur…** salin medan ke lajur sebelah. Lihat [bahagian 8](#8-borang-dengan-beberapa-lajur-atau-unit).
 - **Padam medan** perlu ditekan dua kali.
@@ -474,7 +525,9 @@ Panel di kanan (laptop) atau di bawah borang (telefon) memaparkan tetapan medan 
 |---|---|
 | Anak panah | Gerakkan medan |
 | Shift + anak panah | Ubah lebar atau tinggi |
-| Delete atau Backspace | Padam medan **terus tanpa tanya** |
+| Delete atau Backspace | Padam medan **terus tanpa tanya**. Guna Undur untuk dapatkannya semula. |
+| Ctrl+Z | Undur |
+| Ctrl+Y atau Ctrl+Shift+Z | Buat semula |
 | Esc | Lepaskan pilihan |
 
 ## 6. Tetapan medan
@@ -488,8 +541,8 @@ Panel di kanan (laptop) atau di bawah borang (telefon) memaparkan tetapan medan 
 | **Tarikh** | Pilih dari kalendar. Format: `1/12/2026`, `01/12/2026`, `01/12/26` atau `1 Dec 2026` |
 | **Masa** | Format: `15:00` atau `3:00pm` |
 | **Teks panjang** | Beberapa baris, contohnya Remarks. Baris yang melebihi tinggi petak **tidak ditulis**, jadi semak Pratonton. |
-| **Pilihan bulat** | Bulatkan satu pilihan yang bercetak |
-| **Tanda ✓** | Tanda betul dalam kotak |
+| **Set pilihan** | Bulatkan atau tandakan ✓ satu pilihan yang bercetak |
+| **Tanda ✓** | Satu tanda ✓ sahaja, ada atau tiada. Untuk tanda ✓ pada satu daripada beberapa pilihan, guna Set pilihan. |
 | **Tandatangan** | Tandatangan sendiri atau orang lain |
 
 ### Tetapan lain
@@ -507,13 +560,16 @@ Panel di kanan (laptop) atau di bawah borang (telefon) memaparkan tetapan medan 
 
 > **Penting:** tetapkan nama medan dan nama pilihan **sebelum** mula isi report. Kalau ditukar kemudian, isian dalam report lama tidak lagi muncul. Tukar semula kepada nama asal untuk dapatkannya kembali.
 
-## 7. Bulatan pilihan (Normal/Abnormal, Yes/No)
+## 7. Set pilihan: bulatan atau ✓
+
+Set pilihan ialah sekumpulan pilihan bercetak, contohnya Normal/Abnormal atau Yes/No. Setiap set boleh ditanda dengan **Bulatkan** (bulatan pada pilihan) atau **Tanda ✓**.
 
 ### Cara 1: Auto bulatan
 
 1. Tekan **Auto bulatan…**
 2. Taip perkataan pilihan dipisah dengan `/`, contohnya `Normal / Abnormal`. Ikut susunan bercetak dari kiri ke kanan.
-3. Pilih **Muka ini** atau **Semua muka**, kemudian **Cari & cipta**.
+3. Pilih **Muka ini** atau **Semua muka**.
+4. Di **Tanda guna**, pilih **Bulatkan** atau **Tanda ✓**, kemudian tekan **Cari & cipta**.
 
 App menandakan setiap baris yang sepadan, mengambil nama dari teks di kiri baris, dan mengasingkan lajur sendiri kalau set yang sama berulang ke kanan. Pilihan pertama jadi nilai lalai, kecuali kalau ia `-`. Semak nama yang diberi sebelum mula isi.
 
@@ -525,19 +581,40 @@ Boleh diguna pada semua borang, termasuk scan dan gambar.
 
 1. Pilih alat **Bulatan**.
 2. Taip set pilihan, atau tekan set siap: `-/Yes/No`, `Normal/Abnormal`, `Yes/No/N/A`. `N/A` dikira satu pilihan.
-3. Tetapkan **Nilai lalai** dan **Bahagian** jika perlu.
+3. Di **Tanda guna**, pilih **Bulatkan** atau **Tanda ✓**. Tetapkan **Nilai lalai** dan **Bahagian** jika perlu.
 4. Pilih cara tanda:
-   - **Sekali seret:** seret dari pilihan pertama hingga pilihan terakhir. App membahagikannya jadi satu bulatan setiap pilihan.
-   - **Satu-satu:** seret satu bulatan untuk setiap pilihan, ikut giliran yang dipaparkan. Sesuai kalau pilihan bercetak jauh atau tidak sebaris. **Batal set ini** untuk mula semula.
+   - **Sekali seret:** seret dari pilihan pertama hingga pilihan terakhir. App membahagikannya jadi satu tanda setiap pilihan.
+   - **Satu-satu:** seret satu kawasan untuk setiap pilihan, ikut giliran yang dipaparkan. Untuk ✓, seret tepat di tempat ✓ itu patut diletak. Sesuai kalau pilihan bercetak jauh atau tidak sebaris. **Batal set ini** untuk mula semula.
 5. Untuk baris seterusnya, **tekan sekali di tengah pilihan pertama**. Set yang sama diletak di situ.
 
-### Laraskan bulatan
+### Tukar antara bulatan dan ✓
 
-Pilih medan bulatan, kemudian dalam panel:
+Ini boleh dibuat juga pada set yang sudah ada dalam template, dan jawapan dalam report yang sudah diisi kekal.
 
-- **◎** pilih satu bulatan. Seret untuk gerak, atau tarik penjuru kanan bawah untuk ubah saiz.
-- **Pilihan ini** atau **Semua pilihan** menentukan sama ada satu bulatan atau seluruh set yang bergerak.
-- **+ Tambah pilihan** tambah satu bulatan, dan **Buang** membuangnya.
+1. Dalam Reka, guna **Pilih** dan tekan set itu.
+2. Dalam panel, di **Tanda guna**, tekan **Bulatkan** atau **Tanda ✓**.
+3. Untuk tukar yang lain sekali gus, tekan **Guna untuk pilihan yang sama** (semua set yang nama pilihannya sama, di semua muka) atau **Guna untuk semua set**. Nombor dalam kurungan menunjukkan berapa set yang terlibat.
+
+Kalau borang ada kotak ☐ bercetak di sebelah setiap pilihan, ✓ diletak dalam ☐. Kalau tiada, ia diletak atas perkataan. Scan atau gambar tiada teks untuk dibaca, jadi seret sendiri ✓ ke tempat yang betul. App ingat kedudukan bulatan dan ✓ secara berasingan, jadi boleh ditukar semula.
+
+Saiz ✓ ikut tinggi petaknya.
+
+### Laraskan jarak
+
+Pilih satu set, kemudian guna **Jarak antara pilihan (pt)**:
+
+- **−** dan **+** menukar jarak 0.5 pt, atau taip nombor. Pilihan pertama kekal di tempatnya dan yang lain bergerak.
+- **Jarak sama untuk pilihan yang sama** memberi jarak yang sama kepada semua set yang nama pilihan dan jenis tandanya sama.
+
+Ini menggerakkan tanda sahaja, bukan perkataan yang bercetak pada borang.
+
+### Laraskan satu pilihan
+
+Pilih medan set pilihan, kemudian dalam panel:
+
+- **◎** pilih satu tanda. Seret untuk gerak, atau tarik penjuru kanan bawah untuk ubah saiz.
+- **Pilihan ini** atau **Semua pilihan** menentukan sama ada satu pilihan atau seluruh set yang bergerak.
+- **+ Tambah pilihan** tambah satu pilihan, dan **Buang** membuangnya.
 - Nama pilihan boleh ditaip semula di kotak sebelahnya.
 
 ## 8. Borang dengan beberapa lajur atau unit
@@ -559,14 +636,14 @@ Buka template dan tekan **Report baru**. Report baru bermula dengan nilai lalai,
 
 - **Tajuk report** jadi nama fail PDF, jadi guna nama yang jelas seperti lokasi atau asset tag.
 - **Unit:** tekan **+ Tambah unit** atau **Padam unit** (tekan dua kali).
-- **Pilihan bulat setiap unit** dipaparkan sebagai jadual. Tekan satu petak untuk bertukar ke pilihan seterusnya, hingga kosong, kemudian berulang.
+- **Set pilihan setiap unit** dipaparkan sebagai jadual. Tekan satu petak untuk bertukar ke pilihan seterusnya, hingga kosong, kemudian berulang.
 - **⋯** di atas lajur menetapkan **semua item** unit itu. Setiap tekan pergi ke langkah seterusnya:
   1. tekan pertama: semua jadi pilihan pertama, contohnya Normal
   2. tekan kedua: semua dikosongkan
   3. tekan ketiga: semua ikut nilai lalai (dilangkau kalau sama dengan pilihan pertama)
 
   Ia menimpa pilihan yang sudah dibuat, jadi guna sebelum tukar item satu-satu. Selepas satu item ditukar, tekan seterusnya bermula semula dari langkah 1.
-- **Kosong** atau **–** bermaksud tiada bulatan. Kalau borang ada pilihan bercetak `-`, pilihan itu berasingan dan akan dibulatkan.
+- **Kosong** atau **–** bermaksud tiada tanda. Kalau borang ada pilihan bercetak `-`, pilihan itu berasingan dan akan ditanda.
 - **Pratonton** menunjukkan semua muka seperti dalam PDF.
 - **Gaya baru** menukar variasi huruf supaya nampak lain. Ia terpakai pada semua report.
 
@@ -662,6 +739,7 @@ Fail sandaran mengandungi tandatangan. Simpan secara peribadi, dan jangan letak 
 | Remarks terpotong | Tinggikan petak, atau kecilkan **Saiz tulisan** atau **Jarak baris**. |
 | Tandatangan saya tidak keluar | Simpan dahulu dalam **Tulisan**, dan pastikan medan ditetapkan kepada **Saya**. |
 | "Fail ini bukan sandaran Isi Report." | Fail yang dipilih salah. Buka fail template dengan **Import template**, dan sandaran dengan **Buka sandaran**. |
+| ✓ terletak di tempat yang salah | Kotak ☐ pada borang tidak dapat dibaca. Dalam Reka, pilih set itu dan seret setiap ✓, kemudian semak dengan **Contoh**. |
 | App masih versi lama | Buka dengan internet, tutup, kemudian buka semula. Pastikan nombor versi dalam `sw.js` sudah dinaikkan. |
 
 ## 15. Fail dalam repository
