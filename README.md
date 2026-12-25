@@ -1,8 +1,350 @@
-[README.md](https://github.com/user-attachments/files/36831621/README.md)[U# Isi Report
+# Isi Report
+
+**English** (below) · [Bahasa Melayu](#bahasa-melayu)
+
+An app for filling in any form in your own handwriting. Upload the blank form once, mark the places to fill in, then fill in reports on your phone or laptop and download them as PDF.
+
+This guide is for version **v3**. The app opens in English. Tap **BM** at the top of the home screen to switch to Malay, and **EN** to switch back.
+
+## Contents
+
+1. [Quick start](#1-quick-start)
+2. [Install and update](#2-install-and-update)
+3. [Home screen](#3-home-screen)
+4. [Make a template](#4-make-a-template)
+5. [Design: mark where to write](#5-design-mark-where-to-write)
+6. [Field settings](#6-field-settings)
+7. [Circle choices](#7-circle-choices-normalabnormal-yesno)
+8. [Forms with several columns or units](#8-forms-with-several-columns-or-units)
+9. [Fill in a report](#9-fill-in-a-report)
+10. [Signatures](#10-signatures)
+11. [Export to PDF](#11-export-to-pdf)
+12. [Handwriting and language](#12-handwriting-and-language)
+13. [Backup and changing devices](#13-backup-and-changing-devices)
+14. [Common problems](#14-common-problems)
+15. [Files in the repository](#15-files-in-the-repository)
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| **Template** | The blank form with all its fill-in places marked. You make it once. |
+| **Field** | One place to fill in, such as Location, Date or one Normal/Abnormal row. |
+| **Report** | One filled-in form. A template can have many reports. |
+| **Unit** | One piece of equipment in a report, for forms with repeated columns. |
+
+## 1. Quick start
+
+1. Tap **New template from PDF** and choose the blank form.
+2. On the Design screen, choose the **Box** tool and drag over each blank space. Give each field a name and type.
+3. For printed choices such as Normal/Abnormal, tap **Auto circles…**, then **Find & create**. If nothing is found, use the **Circle** tool.
+4. Tap **Sample** to check where the writing lands.
+5. Tap **Reports** at the top right, then **New report**.
+6. Fill it in, check the **Preview** at the bottom, and tap **Download PDF**.
+
+## 2. Install and update
+
+### Install on a phone (Chrome on Android)
+
+1. Open this app's GitHub Pages link.
+2. Tap the **⋮** menu, then **Install app** or **Add to Home screen**.
+3. Open the app from the **Isi Report** icon.
+
+### Install on a laptop
+
+Open the same link in Chrome or Edge, then click the install icon in the address bar. You can also use the app in the browser without installing it.
+
+After it has been opened once with internet, the app works **offline**.
+
+### Update the app
+
+1. Replace the changed files in the GitHub repository. Every release needs a new version number in `sw.js` (for example `isireport-v3` becomes `isireport-v4`).
+2. Wait a minute or two, then open the app with internet.
+3. Close the app and open it again. The new version appears.
+
+Templates and reports are kept when you update. Do not **clear site data** or uninstall the app before making a backup.
+
+## 3. Home screen
+
+| Button | What it does |
+|---|---|
+| Template name | Opens that template's report list. The number of pages, fields and reports is shown under the name. |
+| **New template from PDF** | Starts a template from a PDF file |
+| **New template from photo** | Starts a template from photos or scans |
+| **Import template** | Opens a template `.json` file |
+| **Back up all data** | Saves all templates, reports, your signature and handwriting settings in one file |
+| **Open backup** | Loads the data from a backup file |
+| **BM** / **EN** (top right) | Changes the language |
+| **Handwriting** (top right) | Handwriting, signature and language settings |
+| **‹** (top left) | Goes back one screen. The phone's back button works too. |
+
+Buttons that delete something change to **Tap again**. Tap once more to confirm. In a dialog, **Cancel** or **Close** leaves without going ahead.
+
+## 4. Make a template
+
+**From a PDF.** This is the sharpest, and the app can read the printed text. All pages are added at once.
+
+**From photos.** You can choose several images at once, and each one becomes a page. Take the photo upright and flat, at least 300 pixels wide. To add pages later, use **Add page** at the bottom of the Design panel. This button is only on photo templates.
+
+**Import template.** Opens a file made with **Export template**. It always makes a new template, so existing ones are never overwritten.
+
+> A scanned PDF is the same as a photo: it has no text to read. **Auto circles** and **Word** do not work on it, but **Box** and **Circle** do.
+
+## 5. Design: mark where to write
+
+Open a template, then tap **Design** at the top right. Every change is saved automatically.
+
+### Tools
+
+| Tool | How to use it |
+|---|---|
+| **Select** | Tap a field to select it. Drag to move it. Drag the bottom-right corner to resize it. Tap an empty area to deselect. |
+| **Box** | Drag over a blank space to make a new field. It starts as a Text field. |
+| **Word** | Tap a printed word to make it a circle choice. Tap more words to add options to the same field. Needs a PDF with text. |
+| **Circle** | Mark a set of circle choices yourself. See [section 7](#7-circle-choices-normalabnormal-yesno). |
+| **Auto circles…** | Finds and marks all sets of choices automatically. See [section 7](#7-circle-choices-normalabnormal-yesno). |
+
+With the **Word** tool, to start a new field after finishing one set, switch to **Select**, tap an empty area, then go back to **Word**.
+
+### View
+
+| Button | What it does |
+|---|---|
+| **‹** and **›** | Change page |
+| **−** and **+** | Zoom out and in |
+| **⤢** | Fit the form to the screen width |
+| **Sample** | Shows sample writing in every field, to check size and position |
+| **Reports** (top right) | Goes to the template's report list |
+
+On a phone, use two fingers to pan and zoom. On a laptop, use Ctrl + mouse wheel to zoom.
+
+### Field panel
+
+The panel on the right (laptop) or below the form (phone) shows the selected field's settings and a list of the fields on that page. Tap a name in the list to jump to it.
+
+- **Move ↑ ↓ ← →** and **Width/Height − +** make small adjustments (0.5 pt per tap; circles change size by 1 pt).
+- **Duplicate** makes a copy below the original. Give the copy a new name.
+- **Copy to columns…** copies the field to the next columns. See [section 8](#8-forms-with-several-columns-or-units).
+- **Delete field** needs two taps.
+- Change the **Template name** at the bottom of the panel.
+
+### Keyboard (laptop)
+
+| Key | What it does |
+|---|---|
+| Arrow keys | Move the field |
+| Shift + arrow keys | Change the width or height |
+| Delete or Backspace | Deletes the field **immediately, without asking** |
+| Esc | Deselect |
+
+## 6. Field settings
+
+### Field types
+
+| Type | Use |
+|---|---|
+| **Text** | One line of writing. Text that is too long is shrunk to fit. |
+| **Number** | Same as Text, with a number keypad on the phone |
+| **Date** | Pick from a calendar. Formats: `1/12/2026`, `01/12/2026`, `01/12/26` or `1 Dec 2026` |
+| **Time** | Formats: `15:00` or `3:00pm` |
+| **Long text** | Several lines, such as Remarks. Lines that do not fit in the box are **not written**, so check the Preview. |
+| **Circle choice** | Circles one of the printed options |
+| **Tick ✓** | A tick in a box |
+| **Signature** | Your own signature or someone else's |
+
+### Other settings
+
+| Setting | What it does |
+|---|---|
+| **Field name** | The label you see when filling in a report. Fields with the **same name** are filled in once and appear everywhere, such as Location on every page. Make sure they have the same type. |
+| **Scope** | **Once per report** for general details, or **Per unit (column)** for data about each piece of equipment |
+| **Shared by all reports** | One value for every report of that template, such as a company name. Changing it in one report changes them all, including old ones. The default value is not used for these fields; fill it in once in any report. |
+| **Writing size (pt)** | Leave empty for automatic size |
+| **Align** | Left, Centre or Right |
+| **Line spacing (pt)** | For Long text. Match it to the lines on the form. |
+| **Ink colour** | Blue or Black |
+| **Default value** | Filled in automatically in every new report. For Date type `2026-12-01`, for Time type `15:00`. |
+
+> **Important:** settle field names and option names **before** you start filling in reports. If you change them later, the old answers stop showing. Change the name back to see them again.
+
+## 7. Circle choices (Normal/Abnormal, Yes/No)
+
+### Method 1: Auto circles
+
+1. Tap **Auto circles…**
+2. Type the option words separated by `/`, for example `Normal / Abnormal`. Use the printed order from left to right.
+3. Choose **This page** or **All pages**, then **Find & create**.
+
+The app marks every matching row, takes the name from the text on the left, and sorts repeated sets into columns. The first option becomes the default value, unless it is `-`. Check the names before you start filling in.
+
+If nothing matches, the app opens the Circle tool with the same set.
+
+### Method 2: Circle by hand
+
+This works on any form, including scans and photos.
+
+1. Choose the **Circle** tool.
+2. Type the option set, or tap a ready-made one: `-/Yes/No`, `Normal/Abnormal`, `Yes/No/N/A`. `N/A` counts as one option.
+3. Set the **Default value** and **Scope** if needed.
+4. Choose how to mark:
+   - **One drag:** drag from the first option to the last. The app splits it into one circle per option.
+   - **One by one:** drag one circle for each option, in the order shown. Use this when the options are far apart or not on one line. **Cancel this set** starts over.
+5. For the next rows, **tap once on the centre of the first option**. The same set is placed there.
+
+### Adjust the circles
+
+Select a circle field, then in the panel:
+
+- **◎** picks one circle. Drag it to move it, or pull its bottom-right corner to resize it.
+- **This option** or **All options** decides whether one circle or the whole set changes.
+- **+ Add option** adds a circle, and **Remove** takes one away.
+- You can retype an option's name in the box next to it.
+
+## 8. Forms with several columns or units
+
+Use this for forms with one column for each piece of equipment.
+
+1. Mark all the fields for the first piece of equipment. Set their **Scope** to **Column 1**.
+2. Tap **Copy all column 1 fields to other columns…** for a whole page, or **Copy to columns…** for one field.
+3. Enter the **Number of columns** (including column 1) and the **Column spacing (pt)**, then **Copy**.
+4. Check with **Sample**. Fields that already exist in a column are not copied twice.
+
+The spacing is the distance from column 1 to column 2. As a guide, 1 cm is about 28.3 pt. If Auto circles finds several columns, the spacing is filled in for you.
+
+A report can have more units than the form has columns. For example, a 2-column form with 3 units becomes 2 form sets: units 1 and 2 on the first, unit 3 on the second.
+
+## 9. Fill in a report
+
+Open a template and tap **New report**. A new report starts with the default values, and everything you enter is saved automatically.
+
+- **Report title** becomes the PDF file name, so use something clear such as the location or asset tag.
+- **Units:** tap **+ Add unit** or **Delete unit** (two taps).
+- **Circle choices for each unit** are shown as a table. Tap a cell to move to the next option, then blank, then round again.
+- **⋯** above a column sets **every item** for that unit. Each tap moves to the next step:
+  1. first tap: all set to the first option, such as Normal
+  2. second tap: all cleared
+  3. third tap: all set to their default values (skipped when these are the same as the first option)
+
+  It replaces choices you have already made, so use it before changing single items. After you change a single item, the next tap starts from step 1 again.
+- **Blank** or **–** means nothing is circled. If the form has a printed `-` option, that is separate and it does get circled.
+- **Preview** shows every page as it will look in the PDF.
+- **New variation** changes the letter shapes for a different look. It applies to all reports.
+
+| Button | What it does |
+|---|---|
+| **Mark as done** | Changes the status from Draft to Done. You can still edit the report; tap again to return to Draft. |
+| **Download PDF** | Saves this report as a PDF |
+| **Duplicate report** | Copies all the answers to a new Draft report. Signatures made in the report are not copied. |
+| **Delete report** | Two taps. This cannot be undone. |
+
+### Report list
+
+- **Search reports…** searches by title. The newest report is at the top.
+- The **Done** or **Draft** label shows the status.
+- For templates with units, a red label such as **2 Abnormal** shows how many items have the second option.
+- **Delete** at the bottom deletes the **template and all its reports**. It needs two taps and cannot be undone.
+
+## 10. Signatures
+
+**Your own signature**
+
+1. On the home screen, tap **Handwriting**, then **Sign here**.
+2. Sign in the box, or tap **Or upload a signature photo**. Use a photo on white paper; the paper background is removed automatically.
+3. Tap **Confirm** to save, **Clear** to empty the box and try again, or **Cancel** to leave.
+4. In Design, make a **Signature** field and choose **Me (saved signature)**.
+
+This signature appears in every report. If you change it, old reports also change the next time you download them.
+
+**Someone else's signature**
+
+Choose **Signed in each report** for that field. Each report then has a **Sign here** button. **Sign again** replaces the signature, and **Remove** deletes it. The buttons in the signing box work as above.
+
+## 11. Export to PDF
+
+**One report:** open it and tap **Download PDF**.
+
+**Several reports:**
+
+1. In the report list, tap **Export PDF…**
+2. Tick the reports you want. Done reports are already ticked. **Done**, **All** and **Clear** select quickly.
+3. Choose **One combined PDF** or **ZIP · one PDF per report**.
+4. Tap **Export**. The file goes to your Downloads folder.
+
+For PDF templates, the original form stays sharp because the writing is added on top of it.
+
+## 12. Handwriting and language
+
+Tap **Handwriting** on the home screen. These settings apply to all templates and reports, including old ones.
+
+| Setting | What it does |
+|---|---|
+| **Language** | EN or BM |
+| **My signature** | See [section 10](#10-signatures) |
+| **Test handwriting** | Type anything to see how it looks |
+| **Writing size** | 70% to 140% |
+| **Hand-drawn effect** | 0 is neat, 2 is the most uneven |
+| **Pen thickness** | 0 to 4 |
+| **Letters from your sheets** | Tap a letter that looks wrong until it is red, and the app uses another version of it. If every version is red, the letter is still used. |
+
+Characters missing from the letter set, such as `<`, `>` and `µ`, are left blank.
+
+## 13. Backup and changing devices
+
+All data is stored **only on that device, in that browser**. Data on your phone does not appear on your laptop by itself, and there is no copy on the internet.
+
+| File | Contents |
+|---|---|
+| **Back up all data** | All templates and reports, **My signature** and the handwriting settings |
+| **Export template** | One template without its reports, good for sharing. Values of "Shared by all reports" fields are included. |
+
+### Move to another device
+
+1. Old device: tap **Back up all data** and save the `.json` file.
+2. Send the file to the new device.
+3. New device: tap **Open backup** and choose the file.
+
+If the new device already has a signature, it is kept and the one in the backup is not used. The same goes for handwriting settings you have changed there. Backups made with v2 can still be opened, but they contain no saved signature.
+
+> Opening a backup on a device that still has the data creates **duplicate templates**. Existing reports are not overwritten. It is not a way to sync two devices.
+
+A backup file contains your signature. Keep it private, and do not put it in a public GitHub repository.
+
+## 14. Common problems
+
+| Problem | Solution |
+|---|---|
+| `Failed to fetch dynamically imported module … lib/pdf.min.mjs` | The `lib` folder is missing from the repository. Drag the `lib` folder itself onto GitHub's upload page, so the file names start with `lib/`. |
+| Auto circles finds nothing | The form may be a scan, or the spelling differs from the print. Use the **Circle** tool. |
+| The Word tool says "no words found" | Tap right on a coloured word. If nothing is coloured, the page has no text; use **Circle**. |
+| "Drag the first set first." | Drag one set first. A single tap is only for the rows after it. |
+| Old answers disappear after changing the Design | A field or option was renamed. Change it back to the original name. |
+| Writing is too small | The box is too narrow for the text. Widen the box or shorten the text. |
+| Remarks are cut off | Make the box taller, or reduce the **Writing size** or **Line spacing**. |
+| My signature does not appear | Save it in **Handwriting** first, and make sure the field is set to **Me**. |
+| "This is not an Isi Report backup file." | You chose a different file. Open template files with **Import template**, and backups with **Open backup**. |
+| The app is still the old version | Open it with internet, close it, then open it again. Check that the version number in `sw.js` was raised. |
+
+## 15. Files in the repository
+
+| File | Purpose |
+|---|---|
+| `index.html` | The whole app |
+| `sw.js` | Makes the app work offline; the version number is here |
+| `manifest.json` | Install details |
+| `icon-192.png`, `icon-512.png` | App icons |
+| `lib/` | pdf.js (Apache-2.0) to read PDFs and pdf-lib (MIT) to create them. Keep the folder structure as it is. |
+
+Put this app in its own folder or repository, separate from other apps.
+
+---
+
+# Bahasa Melayu
+
+[English](#isi-report) · **Bahasa Melayu**
 
 App untuk isi apa-apa borang guna tulisan tangan sendiri. Upload borang kosong sekali, tandakan tempat yang perlu diisi, kemudian isi report di telefon atau laptop dan muat turun sebagai PDF.
 
-Panduan ini untuk versi **v2**. Nama butang di bawah ikut paparan Bahasa Melayu.
+Panduan ini untuk versi **v3**. App dibuka dalam Bahasa Inggeris. Tekan **BM** di atas skrin utama untuk tukar ke Bahasa Melayu, dan **EN** untuk kembali. Nama butang di bawah ikut paparan Bahasa Melayu.
 
 ## Kandungan
 
@@ -56,7 +398,7 @@ Selepas dibuka sekali dengan internet, app berfungsi **tanpa internet**.
 
 ### Kemas kini app
 
-1. Ganti fail baru dalam repository GitHub. Setiap versi baru perlu nombor versi baru dalam `sw.js` (contoh `isireport-v2` jadi `isireport-v3`).
+1. Ganti fail baru dalam repository GitHub. Setiap versi baru perlu nombor versi baru dalam `sw.js` (contoh `isireport-v3` jadi `isireport-v4`).
 2. Tunggu seminit dua, kemudian buka app dengan internet.
 3. Tutup app dan buka sekali lagi. Versi baru akan dipaparkan.
 
@@ -70,8 +412,9 @@ Template dan report kekal selepas kemas kini. Jangan **clear site data** atau un
 | **Template baru dari PDF** | Mulakan template dari fail PDF |
 | **Template baru dari gambar** | Mulakan template dari foto atau scan |
 | **Import template** | Buka fail template `.json` |
-| **Sandaran semua data** | Simpan semua template dan report dalam satu fail |
+| **Sandaran semua data** | Simpan semua template, report, tandatangan dan tetapan tulisan dalam satu fail |
 | **Buka sandaran** | Masukkan semula data dari fail sandaran |
+| **BM** / **EN** (atas kanan) | Tukar bahasa |
 | **Tulisan** (atas kanan) | Tetapan tulisan tangan, tandatangan dan bahasa |
 | **‹** (atas kiri) | Kembali ke skrin sebelumnya. Butang back telefon juga boleh. |
 
@@ -111,6 +454,7 @@ Dengan alat **Perkataan**, untuk mula medan yang baru selepas satu set siap, tuk
 | **−** dan **+** | Zum keluar dan masuk |
 | **⤢** | Muatkan lebar borang pada skrin |
 | **Contoh** | Tunjuk tulisan contoh dalam semua medan, untuk semak saiz dan kedudukan |
+| **Report** (atas kanan) | Pergi ke senarai report template itu |
 
 Di telefon, guna dua jari untuk gerak dan zum. Di laptop, guna Ctrl + roda tetikus untuk zum.
 
@@ -118,7 +462,7 @@ Di telefon, guna dua jari untuk gerak dan zum. Di laptop, guna Ctrl + roda tetik
 
 Panel di kanan (laptop) atau di bawah borang (telefon) memaparkan tetapan medan yang dipilih dan senarai medan muka itu. Tekan nama dalam senarai untuk terus ke medan tersebut.
 
-- **Gerak ↑ ↓ ← →** dan **Lebar/Tinggi − +** untuk laraskan sedikit demi sedikit (0.5 pt setiap tekan).
+- **Gerak ↑ ↓ ← →** dan **Lebar/Tinggi − +** untuk laraskan sedikit demi sedikit (0.5 pt setiap tekan; saiz bulatan berubah 1 pt).
 - **Duplikat** buat salinan di bawah medan asal. Beri nama baru pada salinan.
 - **Salin ke lajur…** salin medan ke lajur sebelah. Lihat [bahagian 8](#8-borang-dengan-beberapa-lajur-atau-unit).
 - **Padam medan** perlu ditekan dua kali.
@@ -216,7 +560,12 @@ Buka template dan tekan **Report baru**. Report baru bermula dengan nilai lalai,
 - **Tajuk report** jadi nama fail PDF, jadi guna nama yang jelas seperti lokasi atau asset tag.
 - **Unit:** tekan **+ Tambah unit** atau **Padam unit** (tekan dua kali).
 - **Pilihan bulat setiap unit** dipaparkan sebagai jadual. Tekan satu petak untuk bertukar ke pilihan seterusnya, hingga kosong, kemudian berulang.
-- **⋯** di atas lajur menetapkan **semua item** unit itu kepada pilihan pertama, contohnya semua Normal. Ia menimpa pilihan yang sudah dibuat, jadi tekan dahulu sebelum tukar item yang Abnormal.
+- **⋯** di atas lajur menetapkan **semua item** unit itu. Setiap tekan pergi ke langkah seterusnya:
+  1. tekan pertama: semua jadi pilihan pertama, contohnya Normal
+  2. tekan kedua: semua dikosongkan
+  3. tekan ketiga: semua ikut nilai lalai (dilangkau kalau sama dengan pilihan pertama)
+
+  Ia menimpa pilihan yang sudah dibuat, jadi guna sebelum tukar item satu-satu. Selepas satu item ditukar, tekan seterusnya bermula semula dari langkah 1.
 - **Kosong** atau **–** bermaksud tiada bulatan. Kalau borang ada pilihan bercetak `-`, pilihan itu berasingan dan akan dibulatkan.
 - **Pratonton** menunjukkan semua muka seperti dalam PDF.
 - **Gaya baru** menukar variasi huruf supaya nampak lain. Ia terpakai pada semua report.
@@ -269,7 +618,7 @@ Tekan **Tulisan** di skrin utama. Tetapan di sini terpakai pada semua template d
 
 | Tetapan | Fungsi |
 |---|---|
-| **Bahasa** | BM atau EN |
+| **Bahasa** | EN atau BM |
 | **Tandatangan saya** | Lihat [bahagian 10](#10-tandatangan) |
 | **Uji tulisan** | Taip apa-apa untuk tengok hasilnya |
 | **Saiz tulisan** | 70% hingga 140% |
@@ -285,7 +634,7 @@ Semua data disimpan **dalam peranti dan browser itu sahaja**. Data di telefon ti
 
 | Fail | Kandungan |
 |---|---|
-| **Sandaran semua data** | Semua template dan report |
+| **Sandaran semua data** | Semua template dan report, **Tandatangan saya** dan tetapan tulisan |
 | **Export template** | Satu template tanpa report. Sesuai untuk dikongsi. Nilai medan "Kongsi dengan semua report" ikut sekali. |
 
 ### Pindah ke peranti lain
@@ -293,11 +642,12 @@ Semua data disimpan **dalam peranti dan browser itu sahaja**. Data di telefon ti
 1. Peranti lama: tekan **Sandaran semua data** dan simpan fail `.json`.
 2. Hantar fail itu ke peranti baru.
 3. Peranti baru: tekan **Buka sandaran** dan pilih fail tersebut.
-4. Buat semula **Tandatangan saya** dan tetapan dalam **Tulisan**, kerana kedua-duanya **tidak termasuk** dalam sandaran.
+
+Kalau peranti baru sudah ada tandatangan, tandatangan itu kekal dan yang dalam sandaran tidak dipakai. Begitu juga tetapan tulisan yang sudah diubah di situ. Sandaran dari v2 masih boleh dibuka, tetapi tiada tandatangan tersimpan di dalamnya.
 
 > Buka sandaran pada peranti yang masih ada data akan menghasilkan **template berganda**. Report sedia ada tidak ditimpa. Ia bukan cara untuk segerakkan dua peranti.
 
-Fail sandaran mengandungi tandatangan dalam report. Jangan simpan dalam repository GitHub yang public.
+Fail sandaran mengandungi tandatangan. Simpan secara peribadi, dan jangan letak dalam repository GitHub yang public.
 
 ## 14. Masalah biasa
 
@@ -311,6 +661,7 @@ Fail sandaran mengandungi tandatangan dalam report. Jangan simpan dalam reposito
 | Tulisan terlalu kecil | Petak terlalu sempit untuk teks itu. Lebarkan petak atau pendekkan teks. |
 | Remarks terpotong | Tinggikan petak, atau kecilkan **Saiz tulisan** atau **Jarak baris**. |
 | Tandatangan saya tidak keluar | Simpan dahulu dalam **Tulisan**, dan pastikan medan ditetapkan kepada **Saya**. |
+| "Fail ini bukan sandaran Isi Report." | Fail yang dipilih salah. Buka fail template dengan **Import template**, dan sandaran dengan **Buka sandaran**. |
 | App masih versi lama | Buka dengan internet, tutup, kemudian buka semula. Pastikan nombor versi dalam `sw.js` sudah dinaikkan. |
 
 ## 15. Fail dalam repository
@@ -324,4 +675,3 @@ Fail sandaran mengandungi tandatangan dalam report. Jangan simpan dalam reposito
 | `lib/` | pdf.js (Apache-2.0) untuk baca PDF dan pdf-lib (MIT) untuk hasilkan PDF. Susunan folder mesti kekal. |
 
 Letak app ini dalam folder atau repository sendiri, berasingan dari app lain.
-ploading README.md…]()
