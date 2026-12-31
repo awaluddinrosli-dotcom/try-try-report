@@ -362,9 +362,22 @@ const setLang=l=>{LANG=CFG.lang=l;document.documentElement.lang=l;saveCfg();rend
 
 /* ---------- navigation ---------- */
 let VIEW={v:"home"},UCM={};/* UCM: next preset per unit column */
-function go(v,push=true){VIEW=v;UCM={};if(push)history.pushState(v,"");render()}
-window.addEventListener("popstate",e=>{if(!$("#dlg").hidden){closeDlg();history.pushState(VIEW,"");return}VIEW=e.state||{v:"home"};UCM={};render()});
-$("#hBack").onclick=()=>history.back();
+/* Back goes up one level, like a folder, never to "the screen seen before":
+   home > template > design or report. Handwriting goes up to the screen it was opened from.
+   The browser history is kept equal to that path, so the phone's back button does the same. HN = current history position. */
+function parentOf(v){if(v.v==="tpl")return{v:"home"};if(v.v==="design")return{v:"tpl",tid:v.tid};if(v.v==="rep"){const R=repById(v.rid);return R?{v:"tpl",tid:R.tid}:{v:"home"}}if(v.v==="pen")return v.from||{v:"home"};return null}
+const pathOf=v=>{const o=[v];for(let q;(q=parentOf(o[0]));)o.unshift(q);return o};
+let HN=0,HBUSY=false;
+function keepHist(){if(!HBUSY)history.replaceState({...VIEW,n:HN},"")}
+function syncHist(){if(HBUSY)return;const path=pathOf(VIEW),want=path.length-1;if(want<HN){HBUSY=true;history.go(want-HN);return}
+  while(HN<want){history.replaceState({...path[HN],n:HN},"");HN++;history.pushState({...path[HN],n:HN},"")}keepHist()}
+function show(v){VIEW=v;UCM={};render()}
+function go(v){if(v.v==="pen"&&!v.from&&VIEW.v!=="pen"){const{n,...f}=VIEW;v={...v,from:f}}show(v);syncHist()}
+function up(){const q=parentOf(VIEW);if(q)go(q)}
+window.addEventListener("popstate",e=>{const n=e.state&&e.state.n||0,was=HN;HN=n;if(HBUSY){HBUSY=false;return syncHist()}
+  if(!$("#dlg").hidden){closeDlg();return syncHist()}
+  if(n<was){const q=parentOf(VIEW);if(q)show(q)}else if(e.state&&e.state.v)show(e.state);syncHist()});
+$("#hBack").onclick=up;
 function setHead(title,back,acts=""){$("#hTitle").textContent=title;$("#hBack").hidden=!back;$("#hBack").setAttribute("aria-label",t("Kembali"));$("#hAct").innerHTML=acts;document.title=title}
 const tplById=id=>TPL.find(x=>x.id===id),repById=id=>REP.find(x=>x.id===id);
 function render(){const m=$("#main");m.className="";const v=VIEW.v;
@@ -387,7 +400,7 @@ function undo(redo){if(VIEW.v==="design"&&D.step.length&&!redo){D.step.pop();dra
   if(VIEW.v==="design"){const T=D.T,old=new Map(T.fields.map(f=>[f.id,JSON.stringify(f)])),now=new Set(o.fields.map(f=>f.id));
     const ch=o.fields.find(f=>old.get(f.id)!==JSON.stringify(f))||T.fields.find(f=>!now.has(f.id));/* show the page where something changed */
     T.fields=o.fields;T.name=o.name;T.colStep=o.colStep;D.step=[];if(ch){D.sel=now.has(ch.id)?ch.id:null;D.oi=0}else if(!now.has(D.sel))D.sel=null;
-    saveT(T);$("#hTitle").textContent=T.name;if(ch&&ch.page!==D.pi){D.pi=ch.page;VIEW.pi=D.pi;history.replaceState(VIEW,"");loadPage()}else{drawD();renderPanel()}histBtns()}
+    saveT(T);$("#hTitle").textContent=T.name;if(ch&&ch.page!==D.pi){D.pi=ch.page;VIEW.pi=D.pi;keepHist();loadPage()}else{drawD();renderPanel()}histBtns()}
   else{const R=repById(VIEW.rid),T=tplById(R.tid),y=window.scrollY;T.shared=o.shared;delete o.shared;Object.assign(R,o);saveR(R);saveT(T);render();window.scrollTo(0,y)}}
 
 /* ---------- home ---------- */
@@ -429,7 +442,7 @@ async function exportTemplate(T,withData){const d={app:"isi-report",v:1,tpl:clon
 /* ---------- template: report list ---------- */
 function repChip(T,R){const bad=f=>(f.opts.filter(o=>!isDash(o.v))[1]||{}).v,fs=hasUnits(T)?names(T,true).filter(f=>f.type==="choice"&&bad(f)):[],nA=fs.reduce((a,f)=>a+R.units.filter(u=>u[f.name]===bad(f)).length,0);
   return`${nA?`<span class="chip bad">${nA} ${esc(bad(fs[0]))}</span>`:""}<span class="chip ${R.done?"ok":""}">${R.done?t("Siap"):t("Draf")}</span>`}
-function renderTpl(m){const T=tplById(VIEW.tid);if(!T)return go({v:"home"},false);setHead(T.name,true,`<button data-design="${T.id}">${t("Reka")}</button>`);
+function renderTpl(m){const T=tplById(VIEW.tid);if(!T)return go({v:"home"});setHead(T.name,true,`<button data-design="${T.id}">${t("Reka")}</button>`);
   const q=(VIEW.q||"").toLowerCase(),list=REP.filter(r=>r.tid===T.id&&(!q||(r.title||"").toLowerCase().includes(q))).sort((a,b)=>b.created-a.created);
   m.innerHTML=`${T.fields.length?"":`<div class="card"><p class="note" style="margin:0">${t("Template ini belum ada medan. Tekan Reka dan lukis petak dahulu.")}</p></div>`}
    <div class="row" style="margin-bottom:10px"><input type="search" id="rq" placeholder="${t("Cari report…")}" value="${esc(VIEW.q||"")}" style="flex:1;min-width:160px"><button class="btn pri" id="bNewRep">${t("Report baru")}</button></div>
@@ -513,7 +526,7 @@ function markSync(){const M=MK(),vs=parseOpts(M.raw),df=mkDef(M,vs),q=$("#mDef")
   if($("#mNow")){$("#mNow").textContent=vs[0]||"";$("#mCnt").textContent=`1/${vs.length}`}document.querySelectorAll("[data-mset]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mset===M.raw))}
 function nudgeF(f,dir,size){if(f.type!=="choice")return nudge(f,dir,size);const w=size&&size[0]==="w",g=size&&(size[1]==="+"?.5:-.5);
   (D.grp?f.opts:[f.opts[optI(f)]]).forEach(o=>{if(!size)return nudge(o,dir);const b=o.box,i=w?0:1;if(b[i+2]-b[i]+2*g<2)return;b[i]=+(b[i]-g).toFixed(1);b[i+2]=+(b[i+2]+g).toFixed(1)})}
-function renderDesign(m){const T=tplById(VIEW.tid);if(!T)return go({v:"home"},false);m.className="wide";
+function renderDesign(m){const T=tplById(VIEW.tid);if(!T)return go({v:"home"});m.className="wide";
   setHead(T.name,true,histHtml()+`<button data-open-t="${T.id}">${t("Report")}</button>`);
   if(!D||D.T!==T)D={T,pi:VIEW.pi||0,tool:"sel",sel:null,Z:0,sample:false,ptrs:new Map(),drag:null,oi:0,grp:false,step:[]};histOpen();histBtns();
   m.innerHTML=`<div class="dz"><div class="tools">
@@ -689,7 +702,7 @@ function drawSigThumbs(R){document.querySelectorAll("[data-sigc]").forEach(cv=>{
 /* colour index: a printed "-" is neutral, the rest count from 0 */
 const optIx=(f,v)=>{const i=f.opts.findIndex(o=>o.v===v);return i<0?"":isDash(v)?"d":f.opts.slice(0,i).filter(o=>!isDash(o.v)).length};
 const SLAB=(f,v)=>{if(v==null||v==="")return f.opts.some(o=>isDash(o.v))?"":"–";const i=f.opts.findIndex(o=>o.v===v);return i<0?"–":String(v).slice(0,8)};
-function renderRep(m){const R=repById(VIEW.rid),T=R&&tplById(R.tid);if(!T)return go({v:"home"},false);setHead(R.title||T.name,true,histHtml());histOpen();histBtns();
+function renderRep(m){const R=repById(VIEW.rid),T=R&&tplById(R.tid);if(!T)return go({v:"home"});setHead(R.title||T.name,true,histHtml());histOpen();histBtns();
   const own=f=>!linkedSig(T,f),hd=names(T,false).filter(own),un=names(T,true).filter(own),uText=un.filter(f=>f.type!=="choice"&&f.type!=="sig"),uChoice=un.filter(f=>f.type==="choice"),uSig=un.filter(f=>f.type==="sig");
   const hField=f=>{if(f.type==="sig")return`<div style="grid-column:1/-1"><p class="legend" style="margin:0 0 4px">${esc(f.name)}</p>${sigHtml(T,R,f,f.name)}</div>`;
     const v=f.shared?T.shared[f.name]:R.h[f.name];const lab=`${esc(f.name)}${f.shared?` <span class="legend">· ${t("Kongsi dengan semua report")}</span>`:""}`;
@@ -816,7 +829,7 @@ document.addEventListener("click",async e=>{const el=e.target.closest("button,[d
     if(d.ogrp!==undefined){D.grp=!!d.ogrp;return renderPanel()}
     if(d.fa==="oadd"&&f){const b=f.opts[f.opts.length-1].box,w=b[2]-b[0]+4;let k=f.opts.length+1;while(f.opts.some(o=>o.v===t("Pilihan baru")+" "+k))k++;f.opts.push({v:t("Pilihan baru")+" "+k,box:[b[0]+w,b[1],b[2]+w,b[3]].map(v=>+v.toFixed(1))});D.oi=f.opts.length-1;D.grp=false;saveT(T);drawD();return renderPanel()}
     if(d.tool){D.tool=d.tool;D.step=[];[...el.parentElement.children].forEach(x=>x.setAttribute("aria-pressed",x===el));drawD();renderPanel();return}
-    if(el.id==="dPrev"||el.id==="dNext"){D.pi+=el.id==="dPrev"?-1:1;D.sel=null;D.step=[];VIEW.pi=D.pi;history.replaceState(VIEW,"");return loadPage()}
+    if(el.id==="dPrev"||el.id==="dNext"){D.pi+=el.id==="dPrev"?-1:1;D.sel=null;D.step=[];VIEW.pi=D.pi;keepHist();return loadPage()}
     if(el.id==="dZi")return zoomBy(1.25);if(el.id==="dZo")return zoomBy(.8);if(el.id==="dZf"){fitZoom();return drawD()}
     if(el.id==="dSample"){D.sample=!D.sample;el.setAttribute("aria-pressed",D.sample);return drawD()}
     if(el.id==="dAuto")return autoDialog();
@@ -847,7 +860,7 @@ document.addEventListener("click",async e=>{const el=e.target.closest("button,[d
     if(el.id==="bSeed"){CFG.seed=Math.floor(Math.random()*1e6);saveCfg();return schedulePv(0)}
     if(el.id==="bPdf"){const st=$("#rSt");st.textContent=t("Menjana PDF…");try{st.textContent=await saveFile(safeName(R.title||T.name)+".pdf",await buildPdf(T,[R]))}catch(err){st.textContent=t("Gagal: ")+err.message;console.error(err)}return}
     if(el.id==="bDupR"){const C=clone(R);C.id=uid();C.title=(R.title||"")+" (2)";C.done=false;C.sig={};C.sd={};C.created=Date.now();REP.push(C);await saveR(C);return go({v:"rep",rid:C.id})}
-    if(el.id==="bDelR"){if(d.sure!=="1"){d.sure="1";el.textContent=t("Tekan lagi");return}await db.del("rep:"+R.id);REP=REP.filter(x=>x!==R);return history.back()}}});
+    if(el.id==="bDelR"){if(d.sure!=="1"){d.sure="1";el.textContent=t("Tekan lagi");return}await db.del("rep:"+R.id);REP=REP.filter(x=>x!==R);return go({v:"tpl",tid:T.id})}}});
 document.addEventListener("input",e=>{const el=e.target,d=el.dataset;const u=el.closest("[data-u]");
   HTAG=el.type==="checkbox"?null:"in:"+[el.id,d.fp,d.opt,d.h,d.uf,d.sd,u&&u.dataset.u,VIEW.v==="design"&&D?D.sel:""].join("|");try{onInput(e,el,d)}finally{HTAG=null}});
 function onInput(e,el,d){
@@ -890,7 +903,7 @@ document.addEventListener("keydown",e=>{if(VIEW.v!=="design"||!D||!$("#dlg").hid
 /* ---------- start ---------- */
 (async()=>{try{const c=await db.get("cfg");if(c)CFG=Object.assign(CFG,c)}catch(e){}if(CFG.langV!==3){CFG.lang="en";CFG.langV=3;/* v3: English first; choice is kept after this */saveCfg().catch(()=>{})}LANG=CFG.lang||"en";document.documentElement.lang=LANG;
   TPL=(await db.all("tpl:")).map(x=>x[1]).sort((a,b)=>(a.created||0)-(b.created||0));REP=(await db.all("rep:")).map(x=>x[1]);
-  if(history.state&&history.state.v)VIEW=history.state;history.replaceState(VIEW,"");render();
+  const hs=history.state;if(hs&&hs.v){VIEW=hs;HN=hs.n||0}render();syncHist();
   try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})();
 window.__ir={get T(){return TPL},get R(){return REP},buildPdf,pageOps,importTemplate,go,db};
 }
