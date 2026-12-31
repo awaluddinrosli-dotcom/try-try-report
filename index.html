@@ -35,6 +35,7 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:3px}
 input,select,textarea{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);min-height:44px}
 input[type=checkbox]{min-height:0;width:22px;height:22px}
 textarea{min-height:64px;resize:vertical}
+textarea.grow{min-height:44px;resize:none;overflow:hidden;overflow-wrap:anywhere;line-height:1.4}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;min-height:44px;font-weight:600}
 .btn.pri{background:var(--co);border-color:var(--co);color:#fff}
@@ -210,7 +211,8 @@ function measure(text,cap,key){return layout(text,cap*CFG.size,rng(key||text)).w
 function write(ops,text,o,col){text=String(text??"").trim();if(!text)return o.x;let cap=o.cap*CFG.size;const key=o.key||text;let r=rng(key),lay=layout(text,cap,r);
   if(o.maxW&&lay.w>o.maxW){cap*=o.maxW/lay.w;r=rng(key);lay=layout(text,cap,r)}
   let x0=o.x;if(o.align==="center")x0=o.x-lay.w/2;else if(o.align==="right")x0=o.x-lay.w;
-  const slope=(r()-.5)*1.4*CFG.mess,base=o.y+(r()-.5)*cap*.06*CFG.mess,sl=Math.tan(slope*Math.PI/180);
+  let slope=(r()-.5)*1.4*CFG.mess;if(o.drop){const m=Math.atan(o.drop/Math.max(1,lay.w))*180/Math.PI;slope=Math.max(-m,Math.min(m,slope))}/* keep long lines apart */
+  const base=o.y+(r()-.5)*cap*.06*CFG.mess,sl=Math.tan(slope*Math.PI/180);
   for(const it of lay.items){const g=it.g,w=g.w*it.sc,h=g.h*it.sc;const cx=x0+it.x+w/2,cy=base+g.dy*it.sc+h/2+it.dy+(it.x*sl);
     ops.push({k:it.k,c:col,m:new DOMMatrix().translate(cx,cy).rotate(it.rot+slope).scale(it.sc).translate(-g.w/2,-g.h/2)})}return x0+lay.w}
 function circle(ops,b,key){const r=rng("o"+key),m=CFG.mess;const[x0,y0,x1,y1]=b;
@@ -276,10 +278,19 @@ function drawField(ops,T,R,f,v,K,sample,sdt){let b=f.box;
   let s=v;if(f.type==="date")s=sample?fmtDate("2026-12-01",f.fmt):fmtDate(v,f.fmt);if(f.type==="time")s=sample?fmtTime("15:00",f.fmt):fmtTime(v,f.fmt);
   if(s==null||String(s).trim()==="")return;const col=f.ink==="black"?BLACK:null;
   const cap=autoCap(f),w=b[2]-b[0],h=b[3]-b[1],al=f.align||"left";const x=al==="center"?(b[0]+b[2])/2:al==="right"?b[2]-1.5:b[0]+1.5;
-  if(f.type==="multi"){const lh=f.lh||cap*2.1,maxL=Math.max(1,Math.floor((h-cap*.4)/lh)+0),lines=wrap(String(s),cap,w-3,K);
-    lines.slice(0,Math.max(1,Math.floor((h+lh-cap*1.6)/lh))).forEach((ln,i)=>write(ops,ln,{x,y:b[1]+cap*1.35+i*lh,cap,maxW:w-3,align:al,key:K+"l"+i},col));return}
+  if(f.type==="multi"||f.type==="text"){const L=flow(String(s),f,cap,w-3,h,K);
+    if(L){L.lines.forEach((ln,i)=>write(ops,ln,{x,y:L.y+b[1]+i*L.lh,cap:L.cap,maxW:w-3,align:al,key:K+"l"+i,drop:L.cap*.3},col));return}}
   write(ops,String(s),{x,y:b[1]+(h+cap)/2,cap,maxW:w-3,align:al,key:K},col)}
-function wrap(txt,cap,maxW,K){const out=[];for(const para of txt.split(/\n/)){let line="";for(const w of para.split(/\s+/)){if(!w)continue;const tryL=(line+" "+w).trim();if(line&&measure(tryL,cap,K)>maxW){out.push(line);line=w}else line=tryL}out.push(line)}return out}
+/* lines of text that stay inside the box: continue on a new line at the right edge, and write smaller only when the box is full.
+   Returns null for a Text field that fits on one line (drawn as before). */
+function flow(txt,f,cap0,maxW,h,K){const multi=f.type==="multi";txt=txt.trim();if(!multi&&!/\n/.test(txt)&&measure(txt,cap0,K)<=maxW)return null;
+  let cap=cap0,ec,lines,lh,most;for(;;){ec=cap*Math.max(1,CFG.size);lh=multi?f.lh||cap*2.1:ec*1.8;lines=wrap(txt,cap,maxW,K);most=multi?Math.floor((h+lh-cap*1.6)/lh):Math.floor((h+lh-ec*1.9)/lh);
+    if(lines.length<=most||cap<=1.8)break;cap=Math.max(1.8,cap*.94)}
+  most=Math.max(1,most);if(!multi&&lines.length>most&&most===1)return null;lines=lines.slice(0,most);
+  return{lines,cap,lh,y:multi?cap*1.35:(h-(lines.length-1)*lh+ec*.7)/2}}
+function wrap(txt,cap,maxW,K){const out=[],fits=x=>measure(x,cap,K)<=maxW;for(const para of txt.split(/\n/)){let line="";for(let w of para.split(/\s+/)){if(!w)continue;const tryL=(line+" "+w).trim();if(fits(tryL)){line=tryL;continue}if(line){out.push(line);line=""}
+    while(!fits(w)&&[...w].length>1){const c=[...w];let lo=1,hi=c.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(fits(c.slice(0,m).join("")))lo=m;else hi=m-1}out.push(c.slice(0,lo).join(""));w=c.slice(lo).join("")}/* a word longer than the box is cut */
+    line=w}out.push(line)}return out}
 /* signature dates: R.sd[key] is what the user chose ("" = no date); otherwise the day it was signed, or the day the report was made for "Me" */
 const isoDay=x=>{const d=x?new Date(x):new Date();return isNaN(d)?"":`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const sigOf=(R,f,key)=>f.who==="me"?CFG.mysig:R.sig[key];
@@ -682,9 +693,13 @@ function autoCircles(T,pi,words,how){const P=T.pages[pi],low=s=>isDash(s)?"-":s.
     r.items.forEach(it=>{const f={id:uid(),name,type:"choice",page:pi,opts:it.opts,col:multi?colOf(it.cx):null,def:firstDef(words)};if(how==="tick")setHow(T,f,"tick");T.fields.push(f);n++})});return n}
 
 /* ---------- report editor ---------- */
+const isTall=f=>f.type==="multi"||f.type==="text"&&f.box[3]-f.box[1]>=20;/* room for two lines or more */
+function growAll(){document.querySelectorAll("textarea.grow").forEach(grow)}
+function grow(e){e.style.height="auto";e.style.height=Math.max(44,e.scrollHeight+2)+"px"}
 function inputFor(T,f,v,attr){const a=`${attr} value="${esc(v??"")}"`;
   if(f.type==="date")return`<input type="date" ${a}>`;if(f.type==="time")return`<input type="time" ${a}>`;
   if(f.type==="num")return`<input inputmode="decimal" ${a} style="text-align:right">`;if(f.type==="multi")return`<textarea ${attr} rows="3">${esc(v??"")}</textarea>`;
+  if(f.type==="text")return`<textarea class="grow" rows="1" ${isTall(f)?"":`data-one="1" `}${attr}>${esc(v??"")}</textarea>`;
   if(f.type==="check")return`<input type="checkbox" ${attr}${v?" checked":""}>`;
   if(f.type==="choice")return`<div class="seg" ${attr}><button type="button" data-cv="" aria-pressed="${!v}">${f.opts.some(o=>isDash(o.v))?t("Kosong"):"–"}</button>${f.opts.map(o=>`<button type="button" data-cv="${esc(o.v)}" aria-pressed="${v===o.v}">${esc(o.v)}</button>`).join("")}</div>`;
   return`<input ${a}>`}
@@ -708,13 +723,13 @@ function renderRep(m){const R=repById(VIEW.rid),T=R&&tplById(R.tid);if(!T)return
     const v=f.shared?T.shared[f.name]:R.h[f.name];const lab=`${esc(f.name)}${f.shared?` <span class="legend">· ${t("Kongsi dengan semua report")}</span>`:""}`;
     if(f.type==="choice")return`<div style="grid-column:1/-1"><p class="legend" style="margin:0 0 4px">${lab}</p>${inputFor(T,f,v,`data-h="${esc(f.name)}"`)}</div>`;
     if(f.type==="check")return`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)">${inputFor(T,f,v,`data-h="${esc(f.name)}"`)}${lab}</label>`;
-    return`<label${f.type==="multi"?' style="grid-column:1/-1"':""}>${lab}${inputFor(T,f,v,`data-h="${esc(f.name)}"`)}</label>`};
+    return`<label${isTall(f)?' style="grid-column:1/-1"':""}>${lab}${inputFor(T,f,v,`data-h="${esc(f.name)}"`)}</label>`};
   const n=R.units.length;
   m.innerHTML=`<div class="card"><label>${t("Tajuk report")}<input id="rTitle" value="${esc(R.title)}"></label>
    ${hd.length?`<div class="grid" style="margin-top:10px">${hd.map(hField).join("")}</div>`:""}</div>
    ${hasUnits(T)?`<div class="card"><h2>${t("Unit")} (${n})<span class="legend">${sets(T,R)} ${t("set borang")}</span></h2>
     ${R.units.map((u,i)=>`<div class="unit" data-u="${i}"><h4><span>${t("Unit ")}${i+1}</span><button class="btn xs dan" data-udel="${i}">${t("Padam unit")}</button></h4>
-      <div class="grid">${uText.map(f=>f.type==="check"?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)">${inputFor(T,f,u[f.name],`data-uf="${esc(f.name)}"`)}${esc(f.name)}</label>`:`<label${f.type==="multi"?' style="grid-column:1/-1"':""}>${esc(f.name)}${inputFor(T,f,u[f.name],`data-uf="${esc(f.name)}"`)}</label>`).join("")}
+      <div class="grid">${uText.map(f=>f.type==="check"?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)">${inputFor(T,f,u[f.name],`data-uf="${esc(f.name)}"`)}${esc(f.name)}</label>`:`<label${isTall(f)?' style="grid-column:1/-1"':""}>${esc(f.name)}${inputFor(T,f,u[f.name],`data-uf="${esc(f.name)}"`)}</label>`).join("")}
       ${uSig.map(f=>`<div style="grid-column:1/-1"><p class="legend" style="margin:0 0 4px">${esc(f.name)}</p>${sigHtml(T,R,f,f.name+"#"+i)}</div>`).join("")}</div></div>`).join("")}
     <button class="btn sm" id="bAddU">${t("+ Tambah unit")}</button>
     ${uChoice.length&&n?`<div class="sec"><h3>${t("Set pilihan")}<span class="legend" style="font-weight:400">${t("Tekan ⋯ untuk pratetap lajur")}</span></h3>
@@ -723,7 +738,7 @@ function renderRep(m){const R=repById(VIEW.rid),T=R&&tplById(R.tid);if(!T)return
      ${uChoice.map(f=>`<div class="mxr"><span class="mxl">${esc(f.name)}</span>${R.units.map((u,i)=>{const v=u[f.name],ix=optIx(f,v);return`<button type="button" class="cell" data-cell="${i}" data-cf="${esc(f.name)}" data-i="${ix}" aria-label="${esc(f.name)} ${i+1}">${esc(SLAB(f,v))}</button>`}).join("")}</div>`).join("")}</div></div>`:""}</div>`:""}
    <div class="card"><div class="row"><button class="btn ${R.done?"":"pri"}" id="bDone">${R.done?t("✓ Siap · buka semula"):t("Tandakan siap")}</button><button class="btn" id="bPdf">${t("Muat turun PDF")}</button><button class="btn" id="bDupR">${t("Duplikat report")}</button><button class="btn dan" id="bDelR">${t("Padam report")}</button></div><p class="note" id="rSt"></p></div>
    <div class="card"><h2>${t("Pratonton")}<button class="btn sm" id="bSeed">${t("Gaya baru")}</button></h2><div class="pv" id="pv"></div></div>`;
-  drawSigThumbs(R);schedulePv(0)}
+  drawSigThumbs(R);growAll();schedulePv(0)}
 let pvT=null;function schedulePv(ms=350){clearTimeout(pvT);pvT=setTimeout(renderPv,ms)}
 async function renderPv(){const pv=$("#pv");if(!pv||VIEW.v!=="rep")return;const R=repById(VIEW.rid),T=tplById(R.tid);const list=[];for(let s=0;s<sets(T,R);s++)T.pages.forEach((_,pi)=>list.push({s,pi}));
   while(pv.children.length>list.length)pv.lastChild.remove();const dpr=window.devicePixelRatio||1;
@@ -863,7 +878,7 @@ document.addEventListener("click",async e=>{const el=e.target.closest("button,[d
     if(el.id==="bDelR"){if(d.sure!=="1"){d.sure="1";el.textContent=t("Tekan lagi");return}await db.del("rep:"+R.id);REP=REP.filter(x=>x!==R);return go({v:"tpl",tid:T.id})}}});
 document.addEventListener("input",e=>{const el=e.target,d=el.dataset;const u=el.closest("[data-u]");
   HTAG=el.type==="checkbox"?null:"in:"+[el.id,d.fp,d.opt,d.h,d.uf,d.sd,u&&u.dataset.u,VIEW.v==="design"&&D?D.sel:""].join("|");try{onInput(e,el,d)}finally{HTAG=null}});
-function onInput(e,el,d){
+function onInput(e,el,d){if(el.classList.contains("grow"))grow(el);
   if(VIEW.v==="design"&&D){const T=D.T,f=T.fields.find(x=>x.id===D.sel);
     if(el.id==="tName"){T.name=el.value;$("#hTitle").textContent=el.value;return saveTsoon(T)}
     if(el.id==="mRaw"){const M=MK();M.raw=el.value;M.def=null;if(D.step.length){D.step=[];drawD()}markSync();return saveTsoon(T)}
@@ -889,7 +904,9 @@ document.addEventListener("change",e=>{const el=e.target,d=el.dataset;if(VIEW.v!
   else if(d.fp==="def"&&el.type==="checkbox")f.def=el.checked;
   else if(["align","fmt","who","ink","def","dt","src"].includes(d.fp)){f[d.fp]=el.value;if((d.fp==="src"||d.fp==="dt")&&!el.value)delete f[d.fp]}else return;
   saveT(T);drawD();renderPanel()});
-window.addEventListener("resize",()=>{if(VIEW.v==="design"&&D)drawD()});
+window.addEventListener("resize",()=>{growAll();if(VIEW.v==="design"&&D)drawD()});
+/* one-line places on the form: Enter does not start a new line */
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.target.dataset&&e.target.dataset.one)e.preventDefault()});
 /* laptop: Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo; inside a text box the browser's own undo is kept */
 document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||!hKey()||!$("#dlg").hidden)return;const a=document.activeElement;if(/TEXTAREA|SELECT/.test(a.tagName)||a.tagName==="INPUT"&&a.type!=="checkbox")return;
   const k=e.key.toLowerCase();if(k==="z"||k==="y"){e.preventDefault();undo(k==="y"||e.shiftKey)}});
