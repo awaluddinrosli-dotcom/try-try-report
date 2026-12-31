@@ -4,7 +4,7 @@
 
 An app for filling in any form in your own handwriting. Upload the blank form once, mark the places to fill in, then fill in reports on your phone or laptop and download them as PDF.
 
-This guide is for version **v4**. The app opens in English. Tap **BM** at the top of the home screen to switch to Malay, and **EN** to switch back.
+This guide is for version **v6**. The app opens in English. Tap **BM** at the top of the home screen to switch to Malay, and **EN** to switch back.
 
 ## Contents
 
@@ -58,7 +58,7 @@ After it has been opened once with internet, the app works **offline**.
 
 ### Update the app
 
-1. Replace the changed files in the GitHub repository. Every release needs a new version number in `sw.js` (for example `isireport-v4` becomes `isireport-v5`).
+1. Replace the changed files in the GitHub repository. Every release needs a new version number in `sw.js` (for example `isireport-v6` becomes `isireport-v7`).
 2. Wait a minute or two, then open the app with internet.
 3. Close the app and open it again. The new version appears.
 
@@ -72,11 +72,11 @@ Templates and reports are kept when you update. Do not **clear site data** or un
 | **New template from PDF** | Starts a template from a PDF file |
 | **New template from photo** | Starts a template from photos or scans |
 | **Import template** | Opens a template `.json` file |
-| **Back up all data** | Saves all templates, reports, your signature and handwriting settings in one file |
+| **Back up all data** | Saves all templates, reports, saved signatures and handwriting settings in one file |
 | **Open backup** | Loads the data from a backup file |
 | **BM** / **EN** (top right) | Changes the language |
 | **Handwriting** (top right) | Handwriting, signature and language settings |
-| **‹** (top left) | Goes back one screen. The phone's back button works too. |
+| **‹** (top left) | Goes up one level, like a folder: from a report or Design to the template's report list, then to the home screen. From **Handwriting** it returns to the screen you opened it from. The phone's back button does the same. |
 
 Buttons that delete something change to **Tap again**. Tap once more to confirm. In a dialog, **Cancel** or **Close** leaves without going ahead.
 
@@ -102,6 +102,7 @@ Open a template, then tap **Design** at the top right. Every change is saved aut
 | **Box** | Drag over a blank space to make a new field. It starts as a Text field. |
 | **Word** | Tap a printed word to make it an option. Tap more words to add options to the same field. Needs a PDF with text. |
 | **Circle** | Mark an option set yourself, with circles or ticks. See [section 7](#7-option-sets-circle-or-tick). |
+| **Signature** | Drag where a signature should go to make a signature field. See [section 10](#10-signatures). |
 | **Auto circles…** | Finds and marks all sets of choices automatically. See [section 7](#7-option-sets-circle-or-tick). |
 
 With the **Word** tool, to start a new field after finishing one set, switch to **Select**, tap an empty area, then go back to **Word**.
@@ -177,6 +178,8 @@ The panel on the right (laptop) or below the form (phone) shows the selected fie
 | **Align** | Left, Centre or Right |
 | **Line spacing (pt)** | For Long text. Match it to the lines on the form. |
 | **Ink colour** | Blue or Black |
+| **Print the signature date** | For Signature. Prints the date inside the signature box, below or to the right of the signature. |
+| **Date comes from** | For Date. Fills in the date of a signature automatically. See [section 10](#10-signatures). |
 | **Default value** | Filled in automatically in every new report. For Date type `2026-12-01`, for Time type `15:00`. |
 
 > **Important:** settle field names and option names **before** you start filling in reports. If you change them later, the old answers stop showing. Change the name back to see them again.
@@ -284,18 +287,42 @@ Open a template and tap **New report**. A new report starts with the default val
 
 ## 10. Signatures
 
-**Your own signature**
+### Add a signature field to the form
 
-1. On the home screen, tap **Handwriting**, then **Sign here**.
-2. Sign in the box, or tap **Or upload a signature photo**. Use a photo on white paper; the paper background is removed automatically.
-3. Tap **Confirm** to save, **Clear** to empty the box and try again, or **Cancel** to leave.
-4. In Design, make a **Signature** field and choose **Me (saved signature)**.
+In Design, choose the **Signature** tool and drag where the signature should go. Then set **Who signs**:
 
-This signature appears in every report. If you change it, old reports also change the next time you download them.
+- **Signed in each report**: you pick or draw a signature in every report. Use this for most forms.
+- **Me (saved signature)**: your own signature appears in every report automatically.
 
-**Someone else's signature**
+### Save signatures to use again
 
-Choose **Signed in each report** for that field. Each report then has a **Sign here** button. **Sign again** replaces the signature, and **Remove** deletes it. The buttons in the signing box work as above.
+1. On the home screen, tap **Handwriting**.
+2. Under **Saved signatures**, tap **+ Add signature**.
+3. Sign in the box, or tap **Or upload a signature photo**. Use a photo on white paper; the paper background is removed automatically.
+4. Type a **Name**, then tap **Confirm**. **Clear** empties the box, and **Cancel** leaves.
+
+You can save as many as you need. Change a name by typing over it. **Sign again** replaces a signature, and **Remove** deletes it (two taps). Reports that already used it keep their copy.
+
+**My signature**, on the same screen, is your own. It is used for fields set to **Me**, and you can also pick it in any report. If you change it, old reports with a **Me** field also change the next time you download them.
+
+### Sign a report
+
+1. Open the report and tap **Sign here**.
+2. Check the **Date of signature**. It starts as today.
+3. Tap a signature under **Use a saved signature**, or sign in the box and tap **Confirm**.
+
+To keep a new signature, tick **Save to use again** and type a name before you confirm. For one that is already in the report, tap the **Save to use again** button next to it. **Sign again** replaces the signature in this report, and **Remove** deletes it.
+
+### Change the date
+
+Under each signature in the report is **Date of signature**. Pick another date at any time, or clear it to print no date. For a **Me** field, it starts as the day the report was made.
+
+To print the date on the form, set one of these in Design:
+
+- **The form has its own Date line:** select that Date field and set **Date comes from** to the signature. It then follows the signature's date and no longer has its own box in the report.
+- **The form has no Date line:** select the Signature field and set **Print the signature date** to **Below the signature** or **Right of the signature**.
+
+Save and use another person's signature only with their permission.
 
 ## 11. Export to PDF
 
@@ -317,7 +344,7 @@ Tap **Handwriting** on the home screen. These settings apply to all templates an
 | Setting | What it does |
 |---|---|
 | **Language** | EN or BM |
-| **My signature** | See [section 10](#10-signatures) |
+| **My signature** and **Saved signatures** | See [section 10](#10-signatures) |
 | **Test handwriting** | Type anything to see how it looks |
 | **Writing size** | 70% to 140% |
 | **Hand-drawn effect** | 0 is neat, 2 is the most uneven |
@@ -332,7 +359,7 @@ All data is stored **only on that device, in that browser**. Data on your phone 
 
 | File | Contents |
 |---|---|
-| **Back up all data** | All templates and reports, **My signature** and the handwriting settings |
+| **Back up all data** | All templates and reports, **My signature**, **Saved signatures** and the handwriting settings |
 | **Export template** | One template without its reports, good for sharing. Values of "Shared by all reports" fields are included. |
 
 ### Move to another device
@@ -341,11 +368,11 @@ All data is stored **only on that device, in that browser**. Data on your phone 
 2. Send the file to the new device.
 3. New device: tap **Open backup** and choose the file.
 
-If the new device already has a signature, it is kept and the one in the backup is not used. The same goes for handwriting settings you have changed there. Backups made with v2 can still be opened, but they contain no saved signature.
+If the new device already has its own **My signature**, it is kept and the one in the backup is not used. The same goes for handwriting settings you have changed there. Saved signatures from the backup are added to the ones already there. Backups made with v2 can still be opened, but they contain no saved signature.
 
 > Opening a backup on a device that still has the data creates **duplicate templates**. Existing reports are not overwritten. It is not a way to sync two devices.
 
-A backup file contains your signature. Keep it private, and do not put it in a public GitHub repository.
+A backup file contains all your saved signatures. Keep it private, and do not put it in a public GitHub repository.
 
 ## 14. Common problems
 
@@ -358,6 +385,7 @@ A backup file contains your signature. Keep it private, and do not put it in a p
 | Old answers disappear after changing the Design | A field or option was renamed. Change it back to the original name. |
 | Writing is too small | The box is too narrow for the text. Widen the box or shorten the text. |
 | Remarks are cut off | Make the box taller, or reduce the **Writing size** or **Line spacing**. |
+| The signature date does not appear on the form | In Design, set **Print the signature date** or **Date comes from**. See [section 10](#10-signatures). |
 | My signature does not appear | Save it in **Handwriting** first, and make sure the field is set to **Me**. |
 | "This is not an Isi Report backup file." | You chose a different file. Open template files with **Import template**, and backups with **Open backup**. |
 | A tick lands in the wrong place | The form's ☐ could not be read. In Design, select the set and drag each tick, then check with **Sample**. |
@@ -383,7 +411,7 @@ Put this app in its own folder or repository, separate from other apps.
 
 App untuk isi apa-apa borang guna tulisan tangan sendiri. Upload borang kosong sekali, tandakan tempat yang perlu diisi, kemudian isi report di telefon atau laptop dan muat turun sebagai PDF.
 
-Panduan ini untuk versi **v4**. App dibuka dalam Bahasa Inggeris. Tekan **BM** di atas skrin utama untuk tukar ke Bahasa Melayu, dan **EN** untuk kembali. Nama butang di bawah ikut paparan Bahasa Melayu.
+Panduan ini untuk versi **v6**. App dibuka dalam Bahasa Inggeris. Tekan **BM** di atas skrin utama untuk tukar ke Bahasa Melayu, dan **EN** untuk kembali. Nama butang di bawah ikut paparan Bahasa Melayu.
 
 ## Kandungan
 
@@ -437,7 +465,7 @@ Selepas dibuka sekali dengan internet, app berfungsi **tanpa internet**.
 
 ### Kemas kini app
 
-1. Ganti fail baru dalam repository GitHub. Setiap versi baru perlu nombor versi baru dalam `sw.js` (contoh `isireport-v4` jadi `isireport-v5`).
+1. Ganti fail baru dalam repository GitHub. Setiap versi baru perlu nombor versi baru dalam `sw.js` (contoh `isireport-v6` jadi `isireport-v7`).
 2. Tunggu seminit dua, kemudian buka app dengan internet.
 3. Tutup app dan buka sekali lagi. Versi baru akan dipaparkan.
 
@@ -451,11 +479,11 @@ Template dan report kekal selepas kemas kini. Jangan **clear site data** atau un
 | **Template baru dari PDF** | Mulakan template dari fail PDF |
 | **Template baru dari gambar** | Mulakan template dari foto atau scan |
 | **Import template** | Buka fail template `.json` |
-| **Sandaran semua data** | Simpan semua template, report, tandatangan dan tetapan tulisan dalam satu fail |
+| **Sandaran semua data** | Simpan semua template, report, tandatangan tersimpan dan tetapan tulisan dalam satu fail |
 | **Buka sandaran** | Masukkan semula data dari fail sandaran |
 | **BM** / **EN** (atas kanan) | Tukar bahasa |
 | **Tulisan** (atas kanan) | Tetapan tulisan tangan, tandatangan dan bahasa |
-| **‹** (atas kiri) | Kembali ke skrin sebelumnya. Butang back telefon juga boleh. |
+| **‹** (atas kiri) | Naik satu tahap, macam folder: dari report atau Reka ke senarai report template itu, kemudian ke skrin utama. Dari **Tulisan**, ia kembali ke skrin tempat ia dibuka. Butang back telefon juga begitu. |
 
 Butang yang memadam akan bertukar jadi **Tekan lagi**. Tekan sekali lagi untuk sahkan. Dalam kotak dialog, **Batal** atau **Tutup** keluar tanpa meneruskan.
 
@@ -481,6 +509,7 @@ Buka template, kemudian tekan **Reka** di atas kanan. Setiap perubahan disimpan 
 | **Petak** | Seret atas ruang kosong untuk buat medan baru. Medan bermula sebagai jenis Teks. |
 | **Perkataan** | Tekan satu perkataan bercetak untuk jadikannya pilihan. Tekan perkataan lain untuk tambah pilihan pada medan yang sama. Perlu PDF yang ada teks. |
 | **Bulatan** | Tandakan sendiri set pilihan, dengan bulatan atau ✓. Lihat [bahagian 7](#7-set-pilihan-bulatan-atau-). |
+| **Tandatangan** | Seret di tempat tandatangan patut diletak untuk buat medan tandatangan. Lihat [bahagian 10](#10-tandatangan). |
 | **Auto bulatan…** | Cari dan tandakan semua set pilihan secara automatik. Lihat [bahagian 7](#7-set-pilihan-bulatan-atau-). |
 
 Dengan alat **Perkataan**, untuk mula medan yang baru selepas satu set siap, tukar ke **Pilih**, tekan ruang kosong, kemudian kembali ke **Perkataan**.
@@ -556,6 +585,8 @@ Panel di kanan (laptop) atau di bawah borang (telefon) memaparkan tetapan medan 
 | **Jajaran** | Kiri, Tengah atau Kanan |
 | **Jarak baris (pt)** | Untuk Teks panjang. Padankan dengan garisan pada borang. |
 | **Warna dakwat** | Biru atau Hitam |
+| **Cetak tarikh tandatangan** | Untuk Tandatangan. Cetak tarikh dalam petak tandatangan, di bawah atau di kanan tandatangan. |
+| **Tarikh diambil dari** | Untuk Tarikh. Isi tarikh tandatangan secara automatik. Lihat [bahagian 10](#10-tandatangan). |
 | **Nilai lalai** | Diisi sendiri dalam setiap report baru. Untuk Tarikh taip `2026-12-01`, untuk Masa taip `15:00`. |
 
 > **Penting:** tetapkan nama medan dan nama pilihan **sebelum** mula isi report. Kalau ditukar kemudian, isian dalam report lama tidak lagi muncul. Tukar semula kepada nama asal untuk dapatkannya kembali.
@@ -663,18 +694,42 @@ Buka template dan tekan **Report baru**. Report baru bermula dengan nilai lalai,
 
 ## 10. Tandatangan
 
-**Tandatangan sendiri**
+### Tambah medan tandatangan pada borang
 
-1. Di skrin utama, tekan **Tulisan**, kemudian **Tandatangan di sini**.
-2. Tandatangan dalam kotak, atau tekan **Atau upload gambar tandatangan**. Guna gambar di atas kertas putih; latar kertas dibuang sendiri.
-3. Tekan **Sahkan** untuk simpan, **Padam semula** untuk kosongkan kotak dan cuba lagi, atau **Batal** untuk keluar.
-4. Dalam Reka, buat medan jenis **Tandatangan** dan pilih **Saya (tandatangan tersimpan)**.
+Dalam Reka, pilih alat **Tandatangan** dan seret di tempat tandatangan patut diletak. Kemudian tetapkan **Siapa tandatangan**:
 
-Tandatangan ini akan muncul dalam semua report. Kalau ia ditukar, report lama pun ikut berubah apabila PDF dimuat turun semula.
+- **Isi setiap report**: pilih atau buat tandatangan dalam setiap report. Sesuai untuk kebanyakan borang.
+- **Saya (tandatangan tersimpan)**: tandatangan sendiri keluar dalam setiap report secara automatik.
 
-**Tandatangan orang lain**
+### Simpan tandatangan untuk diguna lagi
 
-Pilih **Isi setiap report** pada medan itu. Dalam setiap report akan ada butang **Tandatangan di sini**. **Tandatangan semula** untuk menggantikannya, dan **Buang** untuk memadamnya. Butang dalam kotak tandatangan sama seperti di atas.
+1. Di skrin utama, tekan **Tulisan**.
+2. Di **Tandatangan tersimpan**, tekan **+ Tambah tandatangan**.
+3. Tandatangan dalam kotak, atau tekan **Atau upload gambar tandatangan**. Guna gambar di atas kertas putih; latar kertas dibuang sendiri.
+4. Taip **Nama**, kemudian tekan **Sahkan**. **Padam semula** mengosongkan kotak, dan **Batal** untuk keluar.
+
+Boleh simpan seberapa banyak yang perlu. Tukar nama dengan menaip semula. **Tandatangan semula** menggantikan tandatangan, dan **Buang** memadamnya (tekan dua kali). Report yang sudah menggunakannya tetap ada salinannya.
+
+**Tandatangan saya**, di skrin yang sama, ialah tandatangan sendiri. Ia dipakai untuk medan yang ditetapkan kepada **Saya**, dan boleh juga dipilih dalam mana-mana report. Kalau ia ditukar, report lama yang ada medan **Saya** pun ikut berubah apabila PDF dimuat turun semula.
+
+### Tandatangan dalam report
+
+1. Buka report dan tekan **Tandatangan di sini**.
+2. Semak **Tarikh tandatangan**. Ia bermula dengan tarikh hari ini.
+3. Tekan satu tandatangan di **Guna tandatangan tersimpan**, atau tandatangan dalam kotak dan tekan **Sahkan**.
+
+Untuk simpan tandatangan baru, tandakan **Simpan untuk diguna lagi** dan taip nama sebelum sahkan. Untuk yang sudah ada dalam report, tekan butang **Simpan untuk diguna lagi** di sebelahnya. **Tandatangan semula** menggantikan tandatangan dalam report ini, dan **Buang** memadamnya.
+
+### Tukar tarikh
+
+Di bawah setiap tandatangan dalam report ada **Tarikh tandatangan**. Pilih tarikh lain pada bila-bila masa, atau kosongkan supaya tiada tarikh dicetak. Untuk medan **Saya**, ia bermula dengan tarikh report dibuat.
+
+Untuk cetak tarikh pada borang, tetapkan salah satu dalam Reka:
+
+- **Borang ada ruang Date sendiri:** pilih medan Tarikh itu dan tetapkan **Tarikh diambil dari** kepada tandatangan tersebut. Ia akan ikut tarikh tandatangan dan tiada lagi kotak sendiri dalam report.
+- **Borang tiada ruang Date:** pilih medan Tandatangan dan tetapkan **Cetak tarikh tandatangan** kepada **Di bawah tandatangan** atau **Di kanan tandatangan**.
+
+Simpan dan guna tandatangan orang lain hanya dengan izin mereka.
 
 ## 11. Export PDF
 
@@ -696,7 +751,7 @@ Tekan **Tulisan** di skrin utama. Tetapan di sini terpakai pada semua template d
 | Tetapan | Fungsi |
 |---|---|
 | **Bahasa** | EN atau BM |
-| **Tandatangan saya** | Lihat [bahagian 10](#10-tandatangan) |
+| **Tandatangan saya** dan **Tandatangan tersimpan** | Lihat [bahagian 10](#10-tandatangan) |
 | **Uji tulisan** | Taip apa-apa untuk tengok hasilnya |
 | **Saiz tulisan** | 70% hingga 140% |
 | **Kesan tulisan tangan** | 0 untuk kemas, 2 untuk paling tidak sekata |
@@ -711,7 +766,7 @@ Semua data disimpan **dalam peranti dan browser itu sahaja**. Data di telefon ti
 
 | Fail | Kandungan |
 |---|---|
-| **Sandaran semua data** | Semua template dan report, **Tandatangan saya** dan tetapan tulisan |
+| **Sandaran semua data** | Semua template dan report, **Tandatangan saya**, **Tandatangan tersimpan** dan tetapan tulisan |
 | **Export template** | Satu template tanpa report. Sesuai untuk dikongsi. Nilai medan "Kongsi dengan semua report" ikut sekali. |
 
 ### Pindah ke peranti lain
@@ -720,11 +775,11 @@ Semua data disimpan **dalam peranti dan browser itu sahaja**. Data di telefon ti
 2. Hantar fail itu ke peranti baru.
 3. Peranti baru: tekan **Buka sandaran** dan pilih fail tersebut.
 
-Kalau peranti baru sudah ada tandatangan, tandatangan itu kekal dan yang dalam sandaran tidak dipakai. Begitu juga tetapan tulisan yang sudah diubah di situ. Sandaran dari v2 masih boleh dibuka, tetapi tiada tandatangan tersimpan di dalamnya.
+Kalau peranti baru sudah ada **Tandatangan saya**, tandatangan itu kekal dan yang dalam sandaran tidak dipakai. Begitu juga tetapan tulisan yang sudah diubah di situ. Tandatangan tersimpan dalam sandaran ditambah kepada yang sedia ada. Sandaran dari v2 masih boleh dibuka, tetapi tiada tandatangan tersimpan di dalamnya.
 
 > Buka sandaran pada peranti yang masih ada data akan menghasilkan **template berganda**. Report sedia ada tidak ditimpa. Ia bukan cara untuk segerakkan dua peranti.
 
-Fail sandaran mengandungi tandatangan. Simpan secara peribadi, dan jangan letak dalam repository GitHub yang public.
+Fail sandaran mengandungi semua tandatangan tersimpan. Simpan secara peribadi, dan jangan letak dalam repository GitHub yang public.
 
 ## 14. Masalah biasa
 
@@ -737,6 +792,7 @@ Fail sandaran mengandungi tandatangan. Simpan secara peribadi, dan jangan letak 
 | Isian lama hilang selepas ubah Reka | Nama medan atau pilihan sudah ditukar. Kembalikan nama asal. |
 | Tulisan terlalu kecil | Petak terlalu sempit untuk teks itu. Lebarkan petak atau pendekkan teks. |
 | Remarks terpotong | Tinggikan petak, atau kecilkan **Saiz tulisan** atau **Jarak baris**. |
+| Tarikh tandatangan tidak keluar pada borang | Dalam Reka, tetapkan **Cetak tarikh tandatangan** atau **Tarikh diambil dari**. Lihat [bahagian 10](#10-tandatangan). |
 | Tandatangan saya tidak keluar | Simpan dahulu dalam **Tulisan**, dan pastikan medan ditetapkan kepada **Saya**. |
 | "Fail ini bukan sandaran Isi Report." | Fail yang dipilih salah. Buka fail template dengan **Import template**, dan sandaran dengan **Buka sandaran**. |
 | ✓ terletak di tempat yang salah | Kotak ☐ pada borang tidak dapat dibaca. Dalam Reka, pilih set itu dan seret setiap ✓, kemudian semak dengan **Contoh**. |
