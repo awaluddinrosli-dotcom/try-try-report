@@ -4,7 +4,7 @@
 
 An app for filling in any form in your own handwriting. Upload the blank form once, mark the places to fill in, then fill in reports on your phone or laptop and download them as PDF.
 
-This guide is for version **v6**. The app opens in English. Tap **BM** at the top of the home screen to switch to Malay, and **EN** to switch back.
+This guide is for version **v8**. The app opens in English. Tap **BM** at the top of the home screen to switch to Malay, and **EN** to switch back.
 
 ## Contents
 
@@ -58,7 +58,7 @@ After it has been opened once with internet, the app works **offline**.
 
 ### Update the app
 
-1. Replace the changed files in the GitHub repository. Every release needs a new version number in `sw.js` (for example `isireport-v6` becomes `isireport-v7`).
+1. Replace the changed files in the GitHub repository. Every release needs a new version number in `sw.js` (for example `isireport-v8` becomes `isireport-v9`).
 2. Wait a minute or two, then open the app with internet.
 3. Close the app and open it again. The new version appears.
 
@@ -158,11 +158,11 @@ The panel on the right (laptop) or below the form (phone) shows the selected fie
 
 | Type | Use |
 |---|---|
-| **Text** | One line of writing. Text that is too long is shrunk to fit. |
+| **Text** | Text that reaches the edge of the box continues on a new line inside the box. If the box has no room for another line, the writing gets smaller. |
 | **Number** | Same as Text, with a number keypad on the phone |
 | **Date** | Pick from a calendar. Formats: `1/12/2026`, `01/12/2026`, `01/12/26` or `1 Dec 2026` |
 | **Time** | Formats: `15:00` or `3:00pm` |
-| **Long text** | Several lines, such as Remarks. Lines that do not fit in the box are **not written**, so check the Preview. |
+| **Long text** | Several lines from the top of the box, such as Remarks, with adjustable line spacing. The writing gets smaller when the box is full. Text that still does not fit at the smallest size is **not written**, so check the Preview. |
 | **Option set** | Circles or ticks one of the printed options |
 | **Tick ✓** | A single tick, on or off. To tick one of several options, use Option set. |
 | **Signature** | Your own signature or someone else's |
@@ -259,6 +259,10 @@ A report can have more units than the form has columns. For example, a 2-column 
 Open a template and tap **New report**. A new report starts with the default values, and everything you enter is saved automatically.
 
 - **Report title** becomes the PDF file name, so use something clear such as the location or asset tag.
+- **Page tabs:** a form with several pages has one tab per page, and only that page's items are shown. The number on each tab is how many items are not filled in yet, and ✓ means all are filled in. An item that is on several pages is asked once, on the first page it appears on. The buttons at the bottom go to the previous or next page.
+- **One item per line:** the name is on the left and the answer on the right. A wide screen shows two items side by side.
+- **Two options**, such as Yes/No, are a toggle. Tap to move to the second option, then blank, then the first again. Green is the first option, red is the second and grey **–** is blank.
+- **Three or more options**, such as Low/Med/High, are buttons. Tap the answer, or **–** for blank.
 - **Units:** tap **+ Add unit** or **Delete unit** (two taps).
 - **Option sets for each unit** are shown as a table. Tap a cell to move to the next option, then blank, then round again.
 - **⋯** above a column sets **every item** for that unit. Each tap moves to the next step:
@@ -268,7 +272,7 @@ Open a template and tap **New report**. A new report starts with the default val
 
   It replaces choices you have already made, so use it before changing single items. After you change a single item, the next tap starts from step 1 again.
 - **Blank** or **–** means nothing is marked. If the form has a printed `-` option, that is separate and it does get marked.
-- **Preview** shows every page as it will look in the PDF.
+- **Preview** shows the page you are filling in as it will look in the PDF. The PDF always has every page.
 - **New variation** changes the letter shapes for a different look. It applies to all reports.
 
 | Button | What it does |
@@ -383,7 +387,7 @@ A backup file contains all your saved signatures. Keep it private, and do not pu
 | The Word tool says "no words found" | Tap right on a coloured word. If nothing is coloured, the page has no text; use **Circle**. |
 | "Drag the first set first." | Drag one set first. A single tap is only for the rows after it. |
 | Old answers disappear after changing the Design | A field or option was renamed. Change it back to the original name. |
-| Writing is too small | The box is too narrow for the text. Widen the box or shorten the text. |
+| Writing is too small | The box is too small for the text. Make the box wider or taller, or shorten the text. |
 | Remarks are cut off | Make the box taller, or reduce the **Writing size** or **Line spacing**. |
 | The signature date does not appear on the form | In Design, set **Print the signature date** or **Date comes from**. See [section 10](#10-signatures). |
 | My signature does not appear | Save it in **Handwriting** first, and make sure the field is set to **Me**. |
@@ -411,7 +415,7 @@ Put this app in its own folder or repository, separate from other apps.
 
 App untuk isi apa-apa borang guna tulisan tangan sendiri. Upload borang kosong sekali, tandakan tempat yang perlu diisi, kemudian isi report di telefon atau laptop dan muat turun sebagai PDF.
 
-Panduan ini untuk versi **v6**. App dibuka dalam Bahasa Inggeris. Tekan **BM** di atas skrin utama untuk tukar ke Bahasa Melayu, dan **EN** untuk kembali. Nama butang di bawah ikut paparan Bahasa Melayu.
+Panduan ini untuk versi **v8**. App dibuka dalam Bahasa Inggeris. Tekan **BM** di atas skrin utama untuk tukar ke Bahasa Melayu, dan **EN** untuk kembali. Nama butang di bawah ikut paparan Bahasa Melayu.
 
 ## Kandungan
 
@@ -465,7 +469,7 @@ Selepas dibuka sekali dengan internet, app berfungsi **tanpa internet**.
 
 ### Kemas kini app
 
-1. Ganti fail baru dalam repository GitHub. Setiap versi baru perlu nombor versi baru dalam `sw.js` (contoh `isireport-v6` jadi `isireport-v7`).
+1. Ganti fail baru dalam repository GitHub. Setiap versi baru perlu nombor versi baru dalam `sw.js` (contoh `isireport-v8` jadi `isireport-v9`).
 2. Tunggu seminit dua, kemudian buka app dengan internet.
 3. Tutup app dan buka sekali lagi. Versi baru akan dipaparkan.
 
@@ -565,11 +569,11 @@ Panel di kanan (laptop) atau di bawah borang (telefon) memaparkan tetapan medan 
 
 | Jenis | Kegunaan |
 |---|---|
-| **Teks** | Satu baris tulisan. Teks yang terlalu panjang dikecilkan supaya muat. |
+| **Teks** | Teks yang sampai ke hujung petak bersambung ke baris baru dalam petak. Kalau petak tiada ruang untuk baris lain, tulisan dikecilkan. |
 | **Nombor** | Sama seperti Teks, dengan papan kekunci nombor di telefon |
 | **Tarikh** | Pilih dari kalendar. Format: `1/12/2026`, `01/12/2026`, `01/12/26` atau `1 Dec 2026` |
 | **Masa** | Format: `15:00` atau `3:00pm` |
-| **Teks panjang** | Beberapa baris, contohnya Remarks. Baris yang melebihi tinggi petak **tidak ditulis**, jadi semak Pratonton. |
+| **Teks panjang** | Beberapa baris dari atas petak, contohnya Remarks, dengan jarak baris yang boleh dilaras. Tulisan dikecilkan bila petak penuh. Teks yang masih tidak muat pada saiz paling kecil **tidak ditulis**, jadi semak Pratonton. |
 | **Set pilihan** | Bulatkan atau tandakan ✓ satu pilihan yang bercetak |
 | **Tanda ✓** | Satu tanda ✓ sahaja, ada atau tiada. Untuk tanda ✓ pada satu daripada beberapa pilihan, guna Set pilihan. |
 | **Tandatangan** | Tandatangan sendiri atau orang lain |
@@ -666,6 +670,10 @@ Bilangan unit dalam report tidak terhad kepada lajur pada borang. Contohnya bora
 Buka template dan tekan **Report baru**. Report baru bermula dengan nilai lalai, dan setiap isian disimpan sendiri.
 
 - **Tajuk report** jadi nama fail PDF, jadi guna nama yang jelas seperti lokasi atau asset tag.
+- **Tab muka:** borang yang ada beberapa muka mempunyai satu tab setiap muka, dan hanya item muka itu dipaparkan. Nombor pada tab ialah berapa item belum diisi, dan ✓ bermaksud semua sudah diisi. Item yang ada di beberapa muka diisi sekali sahaja, pada muka pertama ia muncul. Butang di bawah pergi ke muka sebelum atau seterusnya.
+- **Satu item satu baris:** nama di kiri dan jawapan di kanan. Skrin lebar memaparkan dua item sebelah-menyebelah.
+- **Dua pilihan**, macam Yes/No, ialah toggle. Tekan untuk ke pilihan kedua, kemudian kosong, kemudian pilihan pertama semula. Hijau ialah pilihan pertama, merah pilihan kedua dan kelabu **–** ialah kosong.
+- **Tiga pilihan ke atas**, macam Low/Med/High, ialah butang. Tekan jawapan, atau **–** untuk kosong.
 - **Unit:** tekan **+ Tambah unit** atau **Padam unit** (tekan dua kali).
 - **Set pilihan setiap unit** dipaparkan sebagai jadual. Tekan satu petak untuk bertukar ke pilihan seterusnya, hingga kosong, kemudian berulang.
 - **⋯** di atas lajur menetapkan **semua item** unit itu. Setiap tekan pergi ke langkah seterusnya:
@@ -675,7 +683,7 @@ Buka template dan tekan **Report baru**. Report baru bermula dengan nilai lalai,
 
   Ia menimpa pilihan yang sudah dibuat, jadi guna sebelum tukar item satu-satu. Selepas satu item ditukar, tekan seterusnya bermula semula dari langkah 1.
 - **Kosong** atau **–** bermaksud tiada tanda. Kalau borang ada pilihan bercetak `-`, pilihan itu berasingan dan akan ditanda.
-- **Pratonton** menunjukkan semua muka seperti dalam PDF.
+- **Pratonton** menunjukkan muka yang sedang diisi seperti dalam PDF. PDF sentiasa ada semua muka.
 - **Gaya baru** menukar variasi huruf supaya nampak lain. Ia terpakai pada semua report.
 
 | Butang | Fungsi |
@@ -790,7 +798,7 @@ Fail sandaran mengandungi semua tandatangan tersimpan. Simpan secara peribadi, d
 | Alat Perkataan kata "tiada perkataan dijumpai" | Tekan tepat atas perkataan yang berwarna. Kalau tiada warna langsung, muka itu tiada teks; guna **Bulatan**. |
 | "Seret dahulu untuk set pertama" | Seret satu set dahulu. Tekan sekali hanya untuk baris seterusnya. |
 | Isian lama hilang selepas ubah Reka | Nama medan atau pilihan sudah ditukar. Kembalikan nama asal. |
-| Tulisan terlalu kecil | Petak terlalu sempit untuk teks itu. Lebarkan petak atau pendekkan teks. |
+| Tulisan terlalu kecil | Petak terlalu kecil untuk teks itu. Lebarkan atau tinggikan petak, atau pendekkan teks. |
 | Remarks terpotong | Tinggikan petak, atau kecilkan **Saiz tulisan** atau **Jarak baris**. |
 | Tarikh tandatangan tidak keluar pada borang | Dalam Reka, tetapkan **Cetak tarikh tandatangan** atau **Tarikh diambil dari**. Lihat [bahagian 10](#10-tandatangan). |
 | Tandatangan saya tidak keluar | Simpan dahulu dalam **Tulisan**, dan pastikan medan ditetapkan kepada **Saya**. |
