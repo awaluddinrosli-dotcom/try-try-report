@@ -71,6 +71,25 @@ textarea.grow{min-height:44px;resize:none;overflow:hidden;overflow-wrap:anywhere
 .flist i{font-style:normal;color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-top:6px;flex:none}
 /* filling */
+.tabs{position:sticky;top:var(--hh,64px);z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:8px 0;margin:-4px 0 4px}
+.tabs button{flex:1 0 auto;min-width:72px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 10px;font-weight:650;font-size:14px;display:flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.tabs i{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mut)}
+@media(max-width:520px){.tabs button{min-width:64px;padding:4px 8px;flex-direction:column;gap:1px;min-height:50px}}
+.tabs i.ok{background:light-dark(#e3f3e8,#12301d);color:var(--ok)}
+.rl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));column-gap:28px}
+.ri{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;min-height:50px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.3;color:var(--ink)}
+.ri>.nm{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.ri>input:not([type=checkbox]),.ri>textarea{flex:0 0 52%;width:52%;margin:0;padding:7px 10px;min-height:40px}
+.ri.w{flex-wrap:wrap}.ri.w>.nm{flex:1 1 130px}.ri.w .seg button{padding:7px 10px}
+.ri.full{grid-column:1/-1;display:block;padding:8px 0}.ri.full>textarea{width:100%;margin-top:4px}
+.tg{flex:none;display:inline-flex;align-items:center;gap:8px;min-width:104px;max-width:56%;min-height:40px;border:0;border-radius:20px;padding:5px 14px 5px 7px;font-size:14px;font-weight:700;line-height:1.15;text-align:left;background:light-dark(#e4e5ec,#2b2f42);color:var(--mut)}
+.tg::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:light-dark(#fff,#8b90a8);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tg span{flex:1;text-align:center}
+.tg[data-i="0"]{background:light-dark(#d5eedd,#17452a);color:light-dark(#14612e,#9be3b4)}
+.tg[data-i="0"]::before{background:var(--ok)}
+.tg[data-i="1"]{background:light-dark(#fbdada,#571d1d);color:light-dark(#a51d1d,#ffb4b4);flex-direction:row-reverse;padding:5px 7px 5px 14px}
+.tg[data-i="1"]::before{background:var(--bad)}
 .sec{margin-top:16px}
 .sec>h3{font-size:14px;margin:0 0 8px;color:var(--mut);font-weight:650;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .unit{border:1px solid var(--line);border-left:4px solid var(--co);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--soft)}
@@ -137,7 +156,7 @@ const EN={"Isi Report":"Isi Report","Kembali":"Back","Template":"Templates","Tul
 "Guna untuk pilihan yang sama":"Use for same options","Guna untuk semua set":"Use for all sets","set ditukar":"sets changed",
 "Jarak antara pilihan (pt)":"Space between options (pt)","Jarak sama untuk pilihan yang sama":"Same spacing for same options",
 "Undur":"Undo","Buat semula":"Redo","Tanda ✓ diletak dalam kotak ☐ yang bercetak kalau ada, atau atas perkataan. Seret untuk ubah.":"The tick goes in the printed ☐ box if there is one, or on the word. Drag to move it.",
-"Bulatkan":"Circle",
+"Bulatkan":"Circle","belum diisi":"not filled in","Semua diisi":"All filled in","Muka borang":"Form pages","Tekan untuk tukar":"Tap to change",
 "Seret di tempat tandatangan patut diletak.":"Drag where the signature should go.",
 "Tandatangan tersimpan":"Saved signatures","+ Tambah tandatangan":"+ Add signature","Nama":"Name","Tambah tandatangan":"Add signature",
 "Simpan sekali di sini, kemudian pilih dalam mana-mana report.":"Save them once here, then pick them in any report.",
@@ -412,7 +431,9 @@ function undo(redo){if(VIEW.v==="design"&&D.step.length&&!redo){D.step.pop();dra
     const ch=o.fields.find(f=>old.get(f.id)!==JSON.stringify(f))||T.fields.find(f=>!now.has(f.id));/* show the page where something changed */
     T.fields=o.fields;T.name=o.name;T.colStep=o.colStep;D.step=[];if(ch){D.sel=now.has(ch.id)?ch.id:null;D.oi=0}else if(!now.has(D.sel))D.sel=null;
     saveT(T);$("#hTitle").textContent=T.name;if(ch&&ch.page!==D.pi){D.pi=ch.page;VIEW.pi=D.pi;keepHist();loadPage()}else{drawD();renderPanel()}histBtns()}
-  else{const R=repById(VIEW.rid),T=tplById(R.tid),y=window.scrollY;T.shared=o.shared;delete o.shared;Object.assign(R,o);saveR(R);saveT(T);render();window.scrollTo(0,y)}}
+  else{const R=repById(VIEW.rid),T=tplById(R.tid),y=window.scrollY,df=(a,b,k)=>JSON.stringify((a||{})[k])!==JSON.stringify((b||{})[k]),sk=(a,b,n)=>Object.keys({...a,...b}).some(k=>(k===n||k.replace(/#\d+$/,"")===n)&&df(a,b,k));
+    const cf=T.fields.slice().sort(fieldOrder).find(f=>f.type==="sig"?sk(R.sig,o.sig,f.name)||sk(R.sd,o.sd,f.name):f.col==null?df(R.h,o.h,f.name)||df(T.shared,o.shared,f.name):R.units.length===o.units.length&&R.units.some((u,i)=>df(u,o.units[i],f.name)));
+    if(cf&&cf.page!==repPage(T)){VIEW.pg=cf.page;keepHist()}T.shared=o.shared;delete o.shared;Object.assign(R,o);saveR(R);saveT(T);render();window.scrollTo(0,y)}}
 
 /* ---------- home ---------- */
 async function thumbOf(T){const im=await bgImg(T,0);return im?im.src:""}
@@ -717,17 +738,29 @@ function drawSigThumbs(R){document.querySelectorAll("[data-sigc]").forEach(cv=>{
 /* colour index: a printed "-" is neutral, the rest count from 0 */
 const optIx=(f,v)=>{const i=f.opts.findIndex(o=>o.v===v);return i<0?"":isDash(v)?"d":f.opts.slice(0,i).filter(o=>!isDash(o.v)).length};
 const SLAB=(f,v)=>{if(v==null||v==="")return f.opts.some(o=>isDash(o.v))?"":"–";const i=f.opts.findIndex(o=>o.v===v);return i<0?"–":String(v).slice(0,8)};
+/* one tab per form page; a field that is on several pages is asked once, on its first page */
+const isTg=f=>f.type==="choice"&&f.opts.length===2&&!f.opts.some(o=>isDash(o.v));
+const tgHtml=(f,v)=>{const ix=optIx(f,v);return`<button type="button" class="tg" data-tg="${esc(f.name)}" data-i="${ix}" title="${t("Tekan untuk tukar")}" aria-label="${esc(f.name)}: ${esc(ix===""?t("Kosong"):v)}"><span>${esc(ix===""?"–":v)}</span></button>`};
+const repPage=T=>Math.max(0,Math.min(T.pages.length-1,VIEW.pg||0));
+function emptyCount(T,R,pi){const bl=v=>v==null||String(v).trim()==="",own=f=>f.page===pi&&f.type!=="check"&&!linkedSig(T,f);
+  let n=names(T,false).filter(own).filter(f=>f.type==="sig"?!sigOf(R,f,f.name):bl(f.shared?T.shared[f.name]:R.h[f.name])).length;
+  if(hasUnits(T))for(const f of names(T,true).filter(own))R.units.forEach((u,i)=>{if(f.type==="sig"?!sigOf(R,f,f.name+"#"+i):bl(u[f.name]))n++});return n}
+function updTabs(T,R){document.querySelectorAll("[data-pg]").forEach(b=>{const n=emptyCount(T,R,+b.dataset.pg),i=b.querySelector("i");i.textContent=n||"✓";i.className=n?"":"ok";b.setAttribute("aria-label",`${t("Muka")} ${+b.dataset.pg+1}, ${n?n+" "+t("belum diisi"):t("Semua diisi")}`)});
+  const c=$("#pgCnt");if(c){const n=emptyCount(T,R,repPage(T));c.textContent=n?`${n} ${t("belum diisi")}`:t("Semua diisi")+" ✓"}}
+function toPage(i){const T=tplById(repById(VIEW.rid).tid);VIEW.pg=i;const top=repPage(T);VIEW.pg=top;keepHist();render();const e=$("#pgTop");if(e){const y=e.getBoundingClientRect().top+window.scrollY-$("header").offsetHeight-6;if(window.scrollY>y||T.pages.length>1&&window.scrollY>0)window.scrollTo(0,Math.max(0,Math.min(y,window.scrollY)))}}
 function renderRep(m){const R=repById(VIEW.rid),T=R&&tplById(R.tid);if(!T)return go({v:"home"});setHead(R.title||T.name,true,histHtml());histOpen();histBtns();
-  const own=f=>!linkedSig(T,f),hd=names(T,false).filter(own),un=names(T,true).filter(own),uText=un.filter(f=>f.type!=="choice"&&f.type!=="sig"),uChoice=un.filter(f=>f.type==="choice"),uSig=un.filter(f=>f.type==="sig");
-  const hField=f=>{if(f.type==="sig")return`<div style="grid-column:1/-1"><p class="legend" style="margin:0 0 4px">${esc(f.name)}</p>${sigHtml(T,R,f,f.name)}</div>`;
-    const v=f.shared?T.shared[f.name]:R.h[f.name];const lab=`${esc(f.name)}${f.shared?` <span class="legend">· ${t("Kongsi dengan semua report")}</span>`:""}`;
-    if(f.type==="choice")return`<div style="grid-column:1/-1"><p class="legend" style="margin:0 0 4px">${lab}</p>${inputFor(T,f,v,`data-h="${esc(f.name)}"`)}</div>`;
-    if(f.type==="check")return`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)">${inputFor(T,f,v,`data-h="${esc(f.name)}"`)}${lab}</label>`;
-    return`<label${isTall(f)?' style="grid-column:1/-1"':""}>${lab}${inputFor(T,f,v,`data-h="${esc(f.name)}"`)}</label>`};
+  const own=f=>!linkedSig(T,f),np=T.pages.length,pg=repPage(T),here=f=>own(f)&&f.page===pg,hd=names(T,false).filter(here),un=names(T,true).filter(here),uText=un.filter(f=>f.type!=="choice"&&f.type!=="sig"),uChoice=un.filter(f=>f.type==="choice"),uSig=un.filter(f=>f.type==="sig");
+  const hField=f=>{if(f.type==="sig")return`<div class="ri full"><p class="nm" style="margin:0 0 6px">${esc(f.name)}</p>${sigHtml(T,R,f,f.name)}</div>`;
+    const v=f.shared?T.shared[f.name]:R.h[f.name],lab=`<span class="nm">${esc(f.name)}${f.shared?` <span class="legend">· ${t("Kongsi dengan semua report")}</span>`:""}</span>`,at=`data-h="${esc(f.name)}"`;
+    if(isTg(f))return`<div class="ri">${lab}${tgHtml(f,v)}</div>`;
+    if(f.type==="choice")return`<div class="ri w">${lab}${inputFor(T,f,v,at)}</div>`;
+    return`<label class="ri${isTall(f)?" full":""}">${lab}${inputFor(T,f,v,at)}</label>`};
   const n=R.units.length;
   m.innerHTML=`<div class="card"><label>${t("Tajuk report")}<input id="rTitle" value="${esc(R.title)}"></label>
-   ${hd.length?`<div class="grid" style="margin-top:10px">${hd.map(hField).join("")}</div>`:""}</div>
-   ${hasUnits(T)?`<div class="card"><h2>${t("Unit")} (${n})<span class="legend">${sets(T,R)} ${t("set borang")}</span></h2>
+</div>
+   <div id="pgTop"></div>${np>1?`<div class="tabs" role="group" aria-label="${t("Muka borang")}">${T.pages.map((_,i)=>`<button type="button" data-pg="${i}" aria-pressed="${i===pg}">${t("Muka")} ${i+1} <i></i></button>`).join("")}</div>`:""}
+   ${hd.length||!un.length?`<div class="card"><h2>${np>1?`${t("Muka")} ${pg+1}`:t("Item")}<span class="legend" id="pgCnt" style="font-weight:400"></span></h2><div class="rl">${hd.map(hField).join("")}</div></div>`:""}
+   ${un.length?`<div class="card"><h2>${t("Unit")} (${n})<span class="legend">${sets(T,R)} ${t("set borang")}</span></h2>
     ${R.units.map((u,i)=>`<div class="unit" data-u="${i}"><h4><span>${t("Unit ")}${i+1}</span><button class="btn xs dan" data-udel="${i}">${t("Padam unit")}</button></h4>
       <div class="grid">${uText.map(f=>f.type==="check"?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)">${inputFor(T,f,u[f.name],`data-uf="${esc(f.name)}"`)}${esc(f.name)}</label>`:`<label${isTall(f)?' style="grid-column:1/-1"':""}>${esc(f.name)}${inputFor(T,f,u[f.name],`data-uf="${esc(f.name)}"`)}</label>`).join("")}
       ${uSig.map(f=>`<div style="grid-column:1/-1"><p class="legend" style="margin:0 0 4px">${esc(f.name)}</p>${sigHtml(T,R,f,f.name+"#"+i)}</div>`).join("")}</div></div>`).join("")}
@@ -736,15 +769,17 @@ function renderRep(m){const R=repById(VIEW.rid),T=R&&tplById(R.tid);if(!T)return
      <div class="mx" style="--n:${n}"><div class="mxr mxh"><span>${t("Item")}</span>${R.units.map((_,i)=>`<span style="text-align:center">${i+1}</span>`).join("")}</div>
      <div class="mxr"><span class="legend">${t("Semua")}</span>${R.units.map((_,i)=>`<button type="button" class="cell" data-ucol="${i}" style="border-style:dashed;background:transparent">⋯</button>`).join("")}</div>
      ${uChoice.map(f=>`<div class="mxr"><span class="mxl">${esc(f.name)}</span>${R.units.map((u,i)=>{const v=u[f.name],ix=optIx(f,v);return`<button type="button" class="cell" data-cell="${i}" data-cf="${esc(f.name)}" data-i="${ix}" aria-label="${esc(f.name)} ${i+1}">${esc(SLAB(f,v))}</button>`}).join("")}</div>`).join("")}</div></div>`:""}</div>`:""}
+   ${np>1?`<div class="row" style="justify-content:space-between;margin-bottom:12px">${pg?`<button class="btn" data-topg="${pg-1}">‹ ${t("Muka")} ${pg}</button>`:"<span></span>"}${pg<np-1?`<button class="btn pri" data-topg="${pg+1}">${t("Muka")} ${pg+2} ›</button>`:""}</div>`:""}
    <div class="card"><div class="row"><button class="btn ${R.done?"":"pri"}" id="bDone">${R.done?t("✓ Siap · buka semula"):t("Tandakan siap")}</button><button class="btn" id="bPdf">${t("Muat turun PDF")}</button><button class="btn" id="bDupR">${t("Duplikat report")}</button><button class="btn dan" id="bDelR">${t("Padam report")}</button></div><p class="note" id="rSt"></p></div>
-   <div class="card"><h2>${t("Pratonton")}<button class="btn sm" id="bSeed">${t("Gaya baru")}</button></h2><div class="pv" id="pv"></div></div>`;
-  drawSigThumbs(R);growAll();schedulePv(0)}
+   <div class="card"><h2>${t("Pratonton")}${np>1?` · ${t("Muka")} ${pg+1}`:""}<button class="btn sm" id="bSeed">${t("Gaya baru")}</button></h2><div class="pv" id="pv"></div></div>`;
+  document.documentElement.style.setProperty("--hh",$("header").offsetHeight+"px");updTabs(T,R);const tb=$(".tabs [aria-pressed=true]");if(tb){const w=tb.parentElement;w.scrollLeft=tb.offsetLeft-(w.clientWidth-tb.offsetWidth)/2}drawSigThumbs(R);growAll();schedulePv(0)}
 let pvT=null;function schedulePv(ms=350){clearTimeout(pvT);pvT=setTimeout(renderPv,ms)}
-async function renderPv(){const pv=$("#pv");if(!pv||VIEW.v!=="rep")return;const R=repById(VIEW.rid),T=tplById(R.tid);const list=[];for(let s=0;s<sets(T,R);s++)T.pages.forEach((_,pi)=>list.push({s,pi}));
+let pvN=0;async function renderPv(){const pv=$("#pv");if(!pv||VIEW.v!=="rep")return;const R=repById(VIEW.rid),T=tplById(R.tid),me=++pvN;updTabs(T,R);const list=[];for(let s=0;s<sets(T,R);s++)list.push({s,pi:repPage(T)});
   while(pv.children.length>list.length)pv.lastChild.remove();const dpr=window.devicePixelRatio||1;
   for(const[i,it]of list.entries()){const P=T.pages[it.pi];let cv=pv.children[i];if(!cv){cv=document.createElement("canvas");pv.appendChild(cv)}const SC=Math.min(3,Math.max(1.5,(pv.clientWidth||600)*dpr/P.w));
-    const W=Math.round(P.w*SC),H=Math.round(P.h*SC);if(cv.width!==W){cv.width=W;cv.height=H}const x=cv.getContext("2d");x.setTransform(SC,0,0,SC,0,0);x.fillStyle="#fff";x.fillRect(0,0,P.w,P.h);
-    const bg=await bgImg(T,it.pi);if(bg)x.drawImage(bg,0,0,P.w,P.h);const po=pageOps(T,R,it.pi,it.s);po.forEach(o=>{if(o.img){const im=getImg(o.img);if(!im.complete&&!im._pv){im._pv=1;im.addEventListener("load",()=>schedulePv(0),{once:true})}}});paintOps(x,po);cv.setAttribute("aria-label",`${t("Muka")} ${it.pi+1}`)}}
+    const W=Math.round(P.w*SC),H=Math.round(P.h*SC);const bg=await bgImg(T,it.pi);if(me!==pvN)return;/* a newer drawing has started */
+    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext("2d");x.setTransform(SC,0,0,SC,0,0);x.fillStyle="#fff";x.fillRect(0,0,P.w,P.h);
+    if(bg)x.drawImage(bg,0,0,P.w,P.h);const po=pageOps(T,R,it.pi,it.s);po.forEach(o=>{if(o.img){const im=getImg(o.img);if(!im.complete&&!im._pv){im._pv=1;im.addEventListener("load",()=>schedulePv(0),{once:true})}}});paintOps(x,po);cv.setAttribute("aria-label",`${t("Muka")} ${it.pi+1}`)}}
 
 /* ---------- signature pad ---------- */
 let padDone=null,strokes=[],cur=null,upSig=null;
@@ -859,6 +894,9 @@ document.addEventListener("click",async e=>{const el=e.target.closest("button,[d
     if(d.fa==="addpg"){const fs=await pickFile("image/*",true);for(const file of fs){const p=await imgPage(file);const pi=T.pages.length;await db.set(`bg:${T.id}:${pi}`,p.bg);delete p.bg;T.pages.push(p)}saveT(T);return loadPage()}}
   /* report */
   if(VIEW.v==="rep"){const R=repById(VIEW.rid),T=tplById(R.tid);
+    if(d.pg!==undefined)return toPage(+d.pg);if(d.topg!==undefined)return toPage(+d.topg);
+    if(d.tg!==undefined){const f=names(T,false).find(x=>x.name===d.tg),o=[f.opts[0].v,f.opts[1].v,""],v=f.shared?T.shared[f.name]:R.h[f.name],nx=o[(o.indexOf(v??"")+1)%3];
+      if(f.shared){T.shared[f.name]=nx;saveT(T)}else R.h[f.name]=nx;el.outerHTML=tgHtml(f,nx);const b=[...document.querySelectorAll("[data-tg]")].find(x=>x.dataset.tg===d.tg);if(b)b.focus({preventScroll:true});saveRsoon(R);updTabs(T,R);return schedulePv(100)}
     const seg=el.closest("[data-h],[data-uf]");if(seg&&d.cv!==undefined&&seg.classList.contains("seg")){const v=d.cv;if(seg.dataset.h!=null){const f=names(T,false).find(x=>x.name===seg.dataset.h);if(f.shared){T.shared[f.name]=v;saveT(T)}else R.h[f.name]=v}
       [...seg.children].forEach(x=>x.setAttribute("aria-pressed",x===el));saveRsoon(R);return schedulePv(100)}
     if(d.cell!==undefined&&d.cf){const f=names(T,true).find(x=>x.name===d.cf),u=R.units[+d.cell];const vals=["",...f.opts.map(o=>o.v)];const cur=vals.indexOf(u[f.name]??"");
